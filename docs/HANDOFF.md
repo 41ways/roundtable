@@ -2,7 +2,6 @@
 
 ## 1. 위치와 실행
 - 폴더 `~/projects/roundtable`, 저장소 `41ways/roundtable`, 주소 https://41ways.github.io/roundtable/ (GitHub Pages, main 푸시하면 배포).
-- 시작은 `~/workspace/bonghwa`(봉화, 산골 봉수대 테마)였다. 2026-11-27 아서왕 테마로 바꾸고 이 저장소로 옮김. 봉화 원본은 `~/workspace/bonghwa/_bonghwa_backup/`.
 - 로컬 확인: `~/projects/.claude/launch.json` 의 `roundtable`(python http.server, 8872).
 - 빌드 없음. `index.html` 한 장에 화면·규칙·통계 조각이 다 들어 있다.
 
@@ -22,7 +21,7 @@
 
 ## 3. 화면 흐름 (S.g.step)
 `setup → reveal → team → vote → voteResult → mission → missionReveal → (lady) → … → assassin → end`
-- 역할 키는 봉화 때 이름을 그대로 쓴다: guard 원탁 기사, star 멀린, watch 퍼시벌, spy 반역 기사, assassin 자객, wisp 모르가나, newmoon 모드레드, wander 아그라베인.
+- 코드 안 역할 키: guard 원탁 기사, star 멀린, watch 퍼시벌, spy 반역 기사, assassin 자객, wisp 모르가나, newmoon 모드레드, wander 아그라베인.
 - 원정 카드 값은 `ok`/`fail`, 원정 결과는 `g.quests[r].result` = `ok`/`fail`.
 - 저장: localStorage `roundtable.v1`(판), `roundtable.pref`(소리).
 - 되돌리기: `snap()` 이 공개 단계(team·vote·voteResult)에서만 S.g 를 쌓는다. 비밀 단계에 들어가면 비운다.
@@ -38,13 +37,13 @@
 - 원정 결과는 `runReveal()`: 섞기 → 한 장씩, 뒤로 갈수록 오래 끌며 심장 소리 → 판정 도장 + 배경 장면. 카드는 충성 먼저, 배신 뒤로 놓는다(박자는 카드 내용과 상관없이 같아서 미리 새지 않음). 공개 중 화면을 누르면 빨리 감기.
 - 시험할 때 `__rt.speed(0.3)` 으로 연출을 빠르게.
 
-## 4. 봉화에서 바뀐 것
-- 아서왕 테마, 새 그림 25장(역할 12·뒷면·충성/배신·인장 2·방패 3·왕관·호수의 여인·성 배경·승리·패배).
+## 4. 들어 있는 것
+- 그림 25장(역할 12·뒷면·충성/배신·인장 2·방패 3·왕관·호수의 여인·성 배경·승리·패배).
 - 역할 카드를 길게 누르는 동안만 보기, 역할마다 요령 한 줄.
 - 호수의 여인(선택), 토론 타이머(선택), 되돌리기, 합성 효과음(켜고 끄기), 화면 꺼짐 방지.
 - 원정대 인원을 넘게 고르면 안내, 표 기록에 '나머지 찬성/반대', 4번 부결 뒤 경고.
 - 마지막 지목 때 반역자 전원 공개, 끝 화면에 장면 그림·원정 기록 다섯 칸.
-- 결과 카드 뒤집기 깜빡임 수정, 폰 화면 맞춤(뷰포트), 공유 썸네일 `art/og.jpg`.
+- 폰 화면 맞춤(뷰포트), 공유 썸네일 `art/og.jpg`.
 - 공통 통계·오류 조각(GoatCounter path `roundtable`, norara-errors `/ev` start·end).
 
 ## 5. 남은 것 / 다음에 할 것

@@ -121,101 +121,101 @@ main { position: relative; z-index: 2; padding-block: 18px 40px; }
   .board .qt { order: -1; }
 }
 .stage-wrap { display: grid; justify-items: center; padding-bottom: 8px; }
-.stage { position: relative; width: min(100%, max(330px, calc(100svh - 92px))); aspect-ratio: 1; container-type: inline-size; user-select: none; -webkit-user-select: none; }
+.stage { position: relative; width: min(100%, max(330px, calc(100svh - 92px))); aspect-ratio: 1; --u: 3.6px; user-select: none; -webkit-user-select: none; }
 @media (max-width: 900px) { .stage { width: min(100%, max(330px, calc(100svh - 430px))); } }
 .table { position: absolute; left: 14%; top: 14%; width: 72%; height: 72%; border-radius: 50%; background: url(art/table.webp?v=r2) center / cover;
-  box-shadow: 0 4cqw 9cqw -2cqw rgba(0, 0, 0, .85), 0 0 0 .3cqw rgba(242, 199, 107, .12), 0 0 14cqw -2cqw rgba(242, 199, 107, .22); }
+  box-shadow: 0 calc(4 * var(--u)) calc(9 * var(--u)) calc(-2 * var(--u)) rgba(0, 0, 0, .85), 0 0 0 calc(.3 * var(--u)) rgba(242, 199, 107, .12), 0 0 calc(14 * var(--u)) calc(-2 * var(--u)) rgba(242, 199, 107, .22); }
 .table::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 50%, rgba(255, 200, 120, .10), transparent 45%), radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, .25) 75%); pointer-events: none; }
 .stage.dark .table { filter: brightness(.55) saturate(.7) sepia(.3) hue-rotate(-25deg); }
 .stage.water .table::after { background: radial-gradient(circle at 50% 50%, rgba(127, 214, 207, .18), transparent 55%); }
 
 /* 탁자 가운데 */
-.hub { position: absolute; left: 50%; top: 50%; width: 38cqw; height: 38cqw; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; text-align: center; pointer-events: none; }
-.hub-in { display: grid; justify-items: center; gap: .6cqw; animation: hubIn .45s ease-out both; }
+.hub { position: absolute; left: 50%; top: 50%; width: calc(38 * var(--u)); height: calc(38 * var(--u)); transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; text-align: center; pointer-events: none; }
+.hub-in { display: grid; justify-items: center; gap: calc(.6 * var(--u)); animation: hubIn .45s ease-out both; }
 @keyframes hubIn { from { opacity: 0; transform: scale(.92); } }
-.hk { font-family: var(--f-head); font-weight: 700; font-size: max(11px, 2.4cqw); letter-spacing: .2em; color: var(--gold); text-shadow: 0 1px 4px #000; }
-.hbig { font-family: var(--f-head); font-weight: 800; font-size: 6.4cqw; line-height: 1.05; color: var(--ink); text-shadow: 0 2px 10px rgba(0, 0, 0, .8); word-break: keep-all; }
-.hs { font-size: max(11px, 2.2cqw); color: #c9cfe6; text-shadow: 0 1px 4px #000; max-width: 32cqw; line-height: 1.35; }
-.hub .sh { position: relative; width: 11cqw; aspect-ratio: 26 / 30; }
-.hub .sh img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 2cqw rgba(255, 226, 160, .6)) drop-shadow(0 1cqw 1.4cqw rgba(0, 0, 0, .6)); }
-.hub .sh span { position: absolute; inset: 20% 0 auto; font-family: var(--f-head); font-size: 4.4cqw; color: #2b3450; }
-.pips { display: flex; gap: 1cqw; justify-content: center; margin-top: .4cqw; }
-.pips i { width: 3.4cqw; height: 3.4cqw; border-radius: 50%; border: .35cqw dashed rgba(242, 199, 107, .55); }
-.pips i.on { border: 0; background: url(art/token.webp?v=r2) center / cover; animation: pipIn .35s var(--pop); box-shadow: 0 0 1.4cqw rgba(242, 199, 107, .7); }
+.hk { font-family: var(--f-head); font-weight: 700; font-size: max(11px, calc(2.4 * var(--u))); letter-spacing: .2em; color: var(--gold); text-shadow: 0 1px 4px #000; }
+.hbig { font-family: var(--f-head); font-weight: 800; font-size: calc(6.4 * var(--u)); line-height: 1.05; color: var(--ink); text-shadow: 0 2px 10px rgba(0, 0, 0, .8); word-break: keep-all; }
+.hs { font-size: max(11px, calc(2.2 * var(--u))); color: #c9cfe6; text-shadow: 0 1px 4px #000; max-width: calc(32 * var(--u)); line-height: 1.35; }
+.hub .sh { position: relative; width: calc(11 * var(--u)); aspect-ratio: 26 / 30; }
+.hub .sh img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 calc(2 * var(--u)) rgba(255, 226, 160, .6)) drop-shadow(0 calc(1 * var(--u)) calc(1.4 * var(--u)) rgba(0, 0, 0, .6)); }
+.hub .sh span { position: absolute; inset: 20% 0 auto; font-family: var(--f-head); font-size: calc(4.4 * var(--u)); color: #2b3450; }
+.pips { display: flex; gap: calc(1 * var(--u)); justify-content: center; margin-top: calc(.4 * var(--u)); }
+.pips i { width: calc(3.4 * var(--u)); height: calc(3.4 * var(--u)); border-radius: 50%; border: calc(.35 * var(--u)) dashed rgba(242, 199, 107, .55); }
+.pips i.on { border: 0; background: url(art/token.webp?v=r2) center / cover; animation: pipIn .35s var(--pop); box-shadow: 0 0 calc(1.4 * var(--u)) rgba(242, 199, 107, .7); }
 @keyframes pipIn { from { transform: scale(1.8); opacity: 0; } }
-.hub .roundimg { width: 20cqw; height: 20cqw; border-radius: 50%; object-fit: cover; border: .5cqw solid var(--teal); box-shadow: 0 0 5cqw rgba(127, 214, 207, .55); }
-.hub .roundimg.red { border-color: var(--red); box-shadow: 0 0 5cqw rgba(226, 86, 106, .6); animation: redPulse 2s ease-in-out infinite; }
-@keyframes redPulse { 50% { box-shadow: 0 0 8cqw rgba(226, 86, 106, .9); } }
+.hub .roundimg { width: calc(20 * var(--u)); height: calc(20 * var(--u)); border-radius: 50%; object-fit: cover; border: calc(.5 * var(--u)) solid var(--teal); box-shadow: 0 0 calc(5 * var(--u)) rgba(127, 214, 207, .55); }
+.hub .roundimg.red { border-color: var(--red); box-shadow: 0 0 calc(5 * var(--u)) rgba(226, 86, 106, .6); animation: redPulse 2s ease-in-out infinite; }
+@keyframes redPulse { 50% { box-shadow: 0 0 calc(8 * var(--u)) rgba(226, 86, 106, .9); } }
 .ripple { position: relative; display: grid; place-items: center; }
-.ripple::before, .ripple::after { content: ""; position: absolute; inset: -1cqw; border-radius: 50%; border: .3cqw solid rgba(127, 214, 207, .55); animation: ripple 2.6s ease-out infinite; }
+.ripple::before, .ripple::after { content: ""; position: absolute; inset: calc(-1 * var(--u)); border-radius: 50%; border: calc(.3 * var(--u)) solid rgba(127, 214, 207, .55); animation: ripple 2.6s ease-out infinite; }
 .ripple::after { animation-delay: 1.3s; }
 @keyframes ripple { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
-.bigstamp { font-family: var(--f-head); font-weight: 800; font-size: 8cqw; line-height: 1; padding: 1.2cqw 3cqw; border: .7cqw double currentColor; border-radius: 1cqw; transform: rotate(-8deg); background: rgba(8, 12, 26, .55); text-shadow: 0 0 3cqw currentColor; }
+.bigstamp { font-family: var(--f-head); font-weight: 800; font-size: calc(8 * var(--u)); line-height: 1; padding: calc(1.2 * var(--u)) calc(3 * var(--u)); border: calc(.7 * var(--u)) double currentColor; border-radius: calc(1 * var(--u)); transform: rotate(-8deg); background: rgba(8, 12, 26, .55); text-shadow: 0 0 calc(3 * var(--u)) currentColor; }
 .bigstamp.ok { color: var(--gold-hi); }
 .bigstamp.bad { color: var(--red-hi); }
 .bigstamp.slam { animation: slam .55s var(--d, 0ms) cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes slam { 0% { transform: scale(2.6) rotate(-20deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: rotate(-8deg); opacity: 1; } }
 .after { animation: fadeIn .4s var(--d, 0ms) both; }
 @keyframes fadeIn { from { opacity: 0; } }
-.pile { position: relative; width: 10cqw; height: 14cqw; }
-.pile i { position: absolute; inset: 0; border-radius: 1cqw; background: url(art/back.webp?v=r1) center / cover; border: .25cqw solid rgba(242, 199, 107, .6); box-shadow: 0 1cqw 2cqw rgba(0, 0, 0, .6); }
+.pile { position: relative; width: calc(10 * var(--u)); height: calc(14 * var(--u)); }
+.pile i { position: absolute; inset: 0; border-radius: calc(1 * var(--u)); background: url(art/back.webp?v=r1) center / cover; border: calc(.25 * var(--u)) solid rgba(242, 199, 107, .6); box-shadow: 0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, .6); }
 .pile i.drop { animation: drop .5s cubic-bezier(.3, 1.3, .5, 1) both; }
-@keyframes drop { from { transform: translateY(-14cqw) rotate(-25deg) scale(1.3); opacity: 0; } }
-.pile .slot { border: .3cqw dashed rgba(242, 199, 107, .35); background: none; box-shadow: none; }
+@keyframes drop { from { transform: translateY(calc(-14 * var(--u))) rotate(-25deg) scale(1.3); opacity: 0; } }
+.pile .slot { border: calc(.3 * var(--u)) dashed rgba(242, 199, 107, .35); background: none; box-shadow: none; }
 
 /* 자리 */
-.seat { position: absolute; width: 11.5cqw; height: 11.5cqw; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; border-radius: 50%; touch-action: manipulation; }
+.seat { position: absolute; width: calc(11.5 * var(--u)); height: calc(11.5 * var(--u)); transform: translate(-50%, -50%); padding: 0; border: 0; background: none; border-radius: 50%; touch-action: manipulation; }
 .seat:disabled { cursor: default; }
 .med { position: absolute; inset: 0; border-radius: 50%; transform-style: preserve-3d; transition: transform .8s var(--ease), scale .15s; }
 .med > span { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; }
-.med .f { background: radial-gradient(circle at 34% 28%, var(--c1), var(--c2) 72%); border: .55cqw solid #c9a45a;
-  box-shadow: inset 0 0 0 .35cqw rgba(0, 0, 0, .35), inset 0 .6cqw 1cqw rgba(255, 255, 255, .18), 0 1.2cqw 2.2cqw rgba(0, 0, 0, .65);
-  font-family: var(--f-head); font-weight: 800; font-size: 4.8cqw; color: #fff3d6; text-shadow: 0 .3cqw .6cqw rgba(0, 0, 0, .7); transition: border-color .3s, box-shadow .3s, filter .3s; }
-.med .b { transform: rotateY(180deg); background: #111 center / cover; border: .55cqw solid var(--gold); box-shadow: 0 1.2cqw 2.2cqw rgba(0, 0, 0, .65); }
-.seat.evil .med .b { border-color: var(--red); box-shadow: 0 0 3cqw rgba(226, 86, 106, .7), 0 1.2cqw 2.2cqw rgba(0, 0, 0, .65); }
+.med .f { background: radial-gradient(circle at 34% 28%, var(--c1), var(--c2) 72%); border: calc(.55 * var(--u)) solid #c9a45a;
+  box-shadow: inset 0 0 0 calc(.35 * var(--u)) rgba(0, 0, 0, .35), inset 0 calc(.6 * var(--u)) calc(1 * var(--u)) rgba(255, 255, 255, .18), 0 calc(1.2 * var(--u)) calc(2.2 * var(--u)) rgba(0, 0, 0, .65);
+  font-family: var(--f-head); font-weight: 800; font-size: calc(4.8 * var(--u)); color: #fff3d6; text-shadow: 0 calc(.3 * var(--u)) calc(.6 * var(--u)) rgba(0, 0, 0, .7); transition: border-color .3s, box-shadow .3s, filter .3s; }
+.med .b { transform: rotateY(180deg); background: #111 center / cover; border: calc(.55 * var(--u)) solid var(--gold); box-shadow: 0 calc(1.2 * var(--u)) calc(2.2 * var(--u)) rgba(0, 0, 0, .65); }
+.seat.evil .med .b { border-color: var(--red); box-shadow: 0 0 calc(3 * var(--u)) rgba(226, 86, 106, .7), 0 calc(1.2 * var(--u)) calc(2.2 * var(--u)) rgba(0, 0, 0, .65); }
 .seat.showrole .med { transform: rotateY(180deg); }
-.seat .nm { position: absolute; top: calc(100% + .5cqw); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: max(11px, 2.35cqw); line-height: 1.4; padding: .1cqw 1.1cqw; background: rgba(8, 12, 26, .85); border: 1px solid var(--line); border-radius: 3px; max-width: 21cqw; overflow: hidden; text-overflow: ellipsis; transition: color .3s, border-color .3s, background .3s; }
-.seat .rn { display: block; font-size: max(10px, 1.9cqw); color: var(--dim); }
+.seat .nm { position: absolute; top: calc(100% + calc(.5 * var(--u))); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: max(11px, calc(2.35 * var(--u))); line-height: 1.4; padding: calc(.1 * var(--u)) calc(1.1 * var(--u)); background: rgba(8, 12, 26, .85); border: 1px solid var(--line); border-radius: 3px; max-width: calc(21 * var(--u)); overflow: hidden; text-overflow: ellipsis; transition: color .3s, border-color .3s, background .3s; }
+.seat .rn { display: block; font-size: max(10px, calc(1.9 * var(--u))); color: var(--dim); }
 .seat.pickable { cursor: pointer; }
 .seat.pickable:hover .med { scale: 1.07; }
 .seat.pickable:active .med { scale: .96; }
 .seat.pickable .med .f { animation: invite 2.4s ease-in-out infinite; }
-@keyframes invite { 50% { box-shadow: inset 0 0 0 .35cqw rgba(0, 0, 0, .35), 0 0 0 .6cqw rgba(242, 199, 107, .18), 0 1.2cqw 2.2cqw rgba(0, 0, 0, .65); } }
+@keyframes invite { 50% { box-shadow: inset 0 0 0 calc(.35 * var(--u)) rgba(0, 0, 0, .35), 0 0 0 calc(.6 * var(--u)) rgba(242, 199, 107, .18), 0 calc(1.2 * var(--u)) calc(2.2 * var(--u)) rgba(0, 0, 0, .65); } }
 .seat.lead .nm { color: var(--gold-hi); border-color: rgba(242, 199, 107, .6); }
-.seat.on .med .f { border-color: var(--gold-hi); animation: none; box-shadow: 0 0 0 .6cqw rgba(242, 199, 107, .3), 0 0 4cqw rgba(242, 199, 107, .55), 0 1.2cqw 2.2cqw rgba(0, 0, 0, .65); }
+.seat.on .med .f { border-color: var(--gold-hi); animation: none; box-shadow: 0 0 0 calc(.6 * var(--u)) rgba(242, 199, 107, .3), 0 0 calc(4 * var(--u)) rgba(242, 199, 107, .55), 0 calc(1.2 * var(--u)) calc(2.2 * var(--u)) rgba(0, 0, 0, .65); }
 .seat.on .nm { background: rgba(80, 56, 14, .92); border-color: var(--gold); color: #fff; }
 .seat.yes .med .f { border-color: var(--gold); }
 .seat.no .med .f { border-color: var(--red); filter: saturate(.6) brightness(.8); }
-.seat.voted .med .f::after { content: "✓"; position: absolute; right: -1cqw; bottom: -1cqw; width: 4.2cqw; height: 4.2cqw; display: grid; place-items: center; border-radius: 50%; background: var(--gold); color: #2a1a05; font-family: var(--f-body); font-size: 2.6cqw; box-shadow: 0 .4cqw 1cqw rgba(0, 0, 0, .5); }
+.seat.voted .med .f::after { content: "✓"; position: absolute; right: calc(-1 * var(--u)); bottom: calc(-1 * var(--u)); width: calc(4.2 * var(--u)); height: calc(4.2 * var(--u)); display: grid; place-items: center; border-radius: 50%; background: var(--gold); color: #2a1a05; font-family: var(--f-body); font-size: calc(2.6 * var(--u)); box-shadow: 0 calc(.4 * var(--u)) calc(1 * var(--u)) rgba(0, 0, 0, .5); }
 .seat.past { opacity: .4; }
 .seat.dimmed .med .f { filter: brightness(.45) saturate(.4); }
 .seat.target .med { scale: 1.08; }
-.seat.target .med .f { border-color: var(--red); box-shadow: 0 0 0 .7cqw rgba(226, 86, 106, .35), 0 0 5cqw rgba(226, 86, 106, .8); }
-.seat.target::before { content: ""; position: absolute; inset: -2.4cqw; border-radius: 50%; border: .4cqw dashed var(--red); animation: spin 5s linear infinite; }
+.seat.target .med .f { border-color: var(--red); box-shadow: 0 0 0 calc(.7 * var(--u)) rgba(226, 86, 106, .35), 0 0 calc(5 * var(--u)) rgba(226, 86, 106, .8); }
+.seat.target::before { content: ""; position: absolute; inset: calc(-2.4 * var(--u)); border-radius: 50%; border: calc(.4 * var(--u)) dashed var(--red); animation: spin 5s linear infinite; }
 .seat.pick-lady::before { border-color: var(--teal); }
-.seat.pick-lady .med .f { border-color: var(--teal); box-shadow: 0 0 0 .7cqw rgba(127, 214, 207, .3), 0 0 5cqw rgba(127, 214, 207, .7); }
+.seat.pick-lady .med .f { border-color: var(--teal); box-shadow: 0 0 0 calc(.7 * var(--u)) rgba(127, 214, 207, .3), 0 0 calc(5 * var(--u)) rgba(127, 214, 207, .7); }
 @keyframes spin { to { transform: rotate(360deg); } }
-.seat .seal { position: absolute; right: -3.6cqw; top: -3cqw; width: 8.4cqw; height: 8.4cqw; object-fit: contain; filter: drop-shadow(0 .6cqw .8cqw rgba(0, 0, 0, .7)); opacity: 0; transform: scale(.4); transition: opacity .2s, transform .25s var(--pop); pointer-events: none; }
+.seat .seal { position: absolute; right: calc(-3.6 * var(--u)); top: calc(-3 * var(--u)); width: calc(8.4 * var(--u)); height: calc(8.4 * var(--u)); object-fit: contain; filter: drop-shadow(0 calc(.6 * var(--u)) calc(.8 * var(--u)) rgba(0, 0, 0, .7)); opacity: 0; transform: scale(.4); transition: opacity .2s, transform .25s var(--pop); pointer-events: none; }
 .seat.sv .seal { opacity: 1; transform: none; }
 .seat .seal:not([src]) { visibility: hidden; }
 .seat.sv.anim .seal { animation: sealIn .45s var(--d) cubic-bezier(.3, 1.5, .5, 1) both; transition: none; }
 @keyframes sealIn { 0% { opacity: 0; transform: scale(2.6) rotate(-30deg); } 100% { opacity: 1; transform: none; } }
 .seat.anim .med { animation: thump .35s var(--d) ease-out both; }
-@keyframes thump { 30% { translate: 0 .8cqw; } }
-.seat .chk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg); font-family: var(--f-head); font-weight: 800; font-size: 2.4cqw; color: var(--gold-hi); border: .3cqw solid var(--gold); padding: 0 .8cqw; background: rgba(8, 12, 26, .85); border-radius: .6cqw; opacity: 0; transition: opacity .3s; pointer-events: none; white-space: nowrap; }
+@keyframes thump { 30% { translate: 0 calc(.8 * var(--u)); } }
+.seat .chk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg); font-family: var(--f-head); font-weight: 800; font-size: calc(2.4 * var(--u)); color: var(--gold-hi); border: calc(.3 * var(--u)) solid var(--gold); padding: 0 calc(.8 * var(--u)); background: rgba(8, 12, 26, .85); border-radius: calc(.6 * var(--u)); opacity: 0; transition: opacity .3s; pointer-events: none; white-space: nowrap; }
 .seat.seen .chk { opacity: 1; }
 .seat.seen .med .f { filter: brightness(.5) saturate(.5); }
 /* 원정대 표식 (탁자 위) */
-.tok { position: absolute; width: 7cqw; height: 7cqw; transform: translate(-50%, -50%) scale(1.9); opacity: 0; pointer-events: none; transition: transform .45s cubic-bezier(.3, 1.5, .5, 1), opacity .3s; filter: drop-shadow(0 .8cqw 1cqw rgba(0, 0, 0, .6)); }
+.tok { position: absolute; width: calc(7 * var(--u)); height: calc(7 * var(--u)); transform: translate(-50%, -50%) scale(1.9); opacity: 0; pointer-events: none; transition: transform .45s cubic-bezier(.3, 1.5, .5, 1), opacity .3s; filter: drop-shadow(0 calc(.8 * var(--u)) calc(1 * var(--u)) rgba(0, 0, 0, .6)); }
 .tok.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 /* 탁자를 따라 도는 왕관·호수의 여인 */
 .orbit { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; transition: transform 1s var(--ease), opacity .4s; z-index: 3; }
 .orbit .o-item { position: absolute; left: 0; top: 0; transition: transform 1s var(--ease); }
 .orbit.off { opacity: 0; }
-.crown-tok { width: 8cqw; height: auto; filter: drop-shadow(0 .6cqw .8cqw rgba(0, 0, 0, .7)) drop-shadow(0 0 1.6cqw rgba(242, 199, 107, .55)); }
-.lady-tok { width: 5.2cqw; height: 5.2cqw; border-radius: 50%; object-fit: cover; border: .35cqw solid var(--teal); box-shadow: 0 0 2cqw rgba(127, 214, 207, .7); }
+.crown-tok { width: calc(8 * var(--u)); height: auto; filter: drop-shadow(0 calc(.6 * var(--u)) calc(.8 * var(--u)) rgba(0, 0, 0, .7)) drop-shadow(0 0 calc(1.6 * var(--u)) rgba(242, 199, 107, .55)); }
+.lady-tok { width: calc(5.2 * var(--u)); height: calc(5.2 * var(--u)); border-radius: 50%; object-fit: cover; border: calc(.35 * var(--u)) solid var(--teal); box-shadow: 0 0 calc(2 * var(--u)) rgba(127, 214, 207, .7); }
 .orbit.bounce .o-item > * { animation: hop .6s .9s ease-out; }
-@keyframes hop { 40% { transform: translateY(-1.4cqw); } }
+@keyframes hop { 40% { transform: translateY(calc(-1.4 * var(--u))); } }
 
 /* 옆 칸 */
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -865,16 +865,18 @@ button.mcard:not(:disabled):hover { translate: 0 -6px; }
       // 섞기
       const row = ov.querySelector(".rv .cards").getBoundingClientRect(), mid = row.left + row.width / 2;
       SFX.shuffle();
-      await Promise.all(cards.map((el, k) => {
+      cards.forEach((el, k) => {
         const r = el.getBoundingClientRect(), dx = mid - (r.left + r.width / 2);
-        return el.animate([
+        el.animate([
           { transform: `translateX(${dx}px) rotate(${(k - m / 2) * 3}deg)` },
           { transform: `translateX(${dx + (k % 2 ? 60 : -60)}px) translateY(-10px) rotate(${k % 2 ? 8 : -8}deg)`, offset: .3 },
           { transform: `translateX(${dx}px) rotate(${(m / 2 - k) * 2}deg)`, offset: .55 },
           { transform: `translateX(${dx + (k % 2 ? -40 : 40)}px) rotate(${k % 2 ? -6 : 6}deg)`, offset: .75 },
           { transform: "none" },
-        ], { duration: 1300 * UI.speed, easing: "ease-in-out" }).finished;
-      }));
+        ], { duration: 1300 * UI.speed, easing: "ease-in-out" });
+      });
+      // 화면이 잠깐 가려져 움직임이 멈춰도 공개는 이어지게 시간으로 기다린다
+      await wait(1300);
       await wait(350);
     }
     const tally = () => {
@@ -954,12 +956,12 @@ button.mcard:not(:disabled):hover { translate: 0 -6px; }
     const ai = g.players.findIndex(p => p.role === "assassin"), killer = nameOf(ai), hit = t === star;
     UI.busy = true;
     for (let b = 0; b < 6; b++) SFX.beat(.3 + b * .42, .3);
-    setTimeout(() => { hit ? (SFX.crack(), flash("red")) : (SFX.chime(), flash("gold")); }, 2900 * UI.speed);
+    const boom = setTimeout(() => { hit ? (SFX.crack(), flash("red")) : (SFX.chime(), flash("gold")); }, 2900 * UI.speed);
     await cine("dark", `<div class="cine-txt kill"><p class="cine-k">자객 ${esc(killer)}의 칼끝이 향한 곳</p>
       <h2 class="cine-title" style="font-size:clamp(34px,7vw,64px)">${esc(nameOf(t))}</h2>
       <div class="kcard" style="--flip:2.6s"><div class="kb"></div><div class="kf"><img src="${img(g.players[t].art)}" alt=""></div></div>
       <p class="kres" style="--flip2:3.2s;color:${hit ? "var(--red-hi)" : "var(--gold-hi)"}">${hit ? "멀린을 찾아냈다" : "빗나갔다"}<small>${esc(nameOf(t))}의 정체: ${ROLES[roleOf(t)].name}</small></p></div>`, 6200);
-    UI.busy = false;
+    clearTimeout(boom); UI.busy = false;
     if (hit) endGame("evil", `원정은 세 번 성공했지만 자객 ${J(killer, "이", "가")} 멀린 ${J(nameOf(star), "을", "를")} 찾아냈습니다.`);
     else endGame("good", `자객 ${J(killer, "은", "는")} ${J(nameOf(t), "을", "를")} 지목했습니다. 진짜 멀린은 ${J(nameOf(star), "이었", "였")}습니다.`);
   }
@@ -1067,7 +1069,9 @@ button.mcard:not(:disabled):hover { translate: 0 -6px; }
       <div class="orbit off" id="ladyOrbit"><span class="o-item"><img class="lady-tok" src="${img("lady")}" alt="호수의 여인"></span></div>
       <div class="orbit off" id="crownOrbit"><span class="o-item"><img class="crown-tok" src="${img("crown")}" alt="대장"></span></div></div>`;
     UI.crownA = null; UI.ladyA = null; UI.hubKey = "";
-    return $("stage");
+    const st2 = $("stage"), unit = () => { if (st2.clientWidth) st2.style.setProperty("--u", `${st2.clientWidth / 100}px`); };
+    unit(); if (window.ResizeObserver) new ResizeObserver(unit).observe(st2); else addEventListener("resize", unit);
+    return st2;
   }
   // 왕관·호수의 여인을 탁자 둘레를 따라 옮긴다 (가까운 쪽으로)
   function orbitTo(id, seat, prevKey, extra) {
@@ -1077,7 +1081,7 @@ button.mcard:not(:disabled):hover { translate: 0 -6px; }
     else { let d = ((target - A) % 360 + 540) % 360 - 180; A += d; o.style.transition = it.style.transition = ""; if (Math.abs(d) > 1) { o.classList.remove("bounce"); void o.offsetWidth; o.classList.add("bounce"); } }
     UI[prevKey] = A;
     o.style.transform = `rotate(${A}deg)`;
-    it.style.transform = `translate(-50%,-50%) translateY(-${R_SEAT}cqw) rotate(${-A}deg) ${extra}`;
+    it.style.transform = `translate(-50%,-50%) translateY(calc(-${R_SEAT} * var(--u))) rotate(${-A}deg) ${extra}`;
     if (o.style.transition === "none") { void o.offsetWidth; requestAnimationFrame(() => { o.style.transition = it.style.transition = ""; }); }
   }
 
@@ -1137,11 +1141,11 @@ button.mcard:not(:disabled):hover { translate: 0 -6px; }
     // 왕관
     const crownOn = !["assassin", "lady"].includes(g.step) && (g.step !== "reveal" || g.seen.every(Boolean));
     $("crownOrbit").classList.toggle("off", !crownOn);
-    orbitTo("crownOrbit", g.leader, "crownA", "translateY(-7.4cqw)");
+    orbitTo("crownOrbit", g.leader, "crownA", "translateY(calc(-7.4 * var(--u)))");
     // 호수의 여인
     const ladyOn = !!g.lady && g.step !== "assassin";
     $("ladyOrbit").classList.toggle("off", !ladyOn);
-    if (g.lady) orbitTo("ladyOrbit", g.lady.holder, "ladyA", "translate(5cqw, 4.2cqw)");
+    if (g.lady) orbitTo("ladyOrbit", g.lady.holder, "ladyA", "translate(calc(5 * var(--u)), calc(4.2 * var(--u)))");
     renderHub();
   }
   function renderHub() {
@@ -1163,18 +1167,18 @@ button.mcard:not(:disabled):hover { translate: 0 -6px; }
       }
       case "voteResult": {
         const last = g.history[g.history.length - 1], yes = last.votes.filter(Boolean).length, d = UI.voteFlash ? 350 + n * 150 : 0;
-        h = `<p class="bigstamp ${last.ok ? "ok" : "bad"} ${d ? "slam" : ""}" style="--d:${d}ms">${last.ok ? "가결" : "부결"}</p><p class="hs after" style="--d:${d + 300}ms;margin-top:1.6cqw">찬성 ${yes} · 반대 ${n - yes}</p>`; break;
+        h = `<p class="bigstamp ${last.ok ? "ok" : "bad"} ${d ? "slam" : ""}" style="--d:${d}ms">${last.ok ? "가결" : "부결"}</p><p class="hs after" style="--d:${d + 300}ms;margin-top:calc(1.6 * var(--u))">찬성 ${yes} · 반대 ${n - yes}</p>`; break;
       }
       case "mission": case "missionReveal": {
         const k = g.step === "mission" ? g.cards.length : g.team.length, pk = prev.split("|");
         const grew = pk[0] === "mission" && +pk[4] < k;
-        let s = ""; for (let i = 0; i < g.team.length; i++) s += `<i class="${i < k ? (grew && i === k - 1 ? "drop" : "") : "slot"}" style="transform:rotate(${(i - (g.team.length - 1) / 2) * 7}deg) translateX(${(i - (g.team.length - 1) / 2) * 1.6}cqw)"></i>`;
-        h = `<div class="pile">${s}</div><p class="hk" style="margin-top:1.4cqw">${ORD[g.round]} 원정</p><p class="hs">${g.step === "mission" ? `카드 ${k} / ${g.team.length}` : "결과 공개"}</p>`; break;
+        let s = ""; for (let i = 0; i < g.team.length; i++) s += `<i class="${i < k ? (grew && i === k - 1 ? "drop" : "") : "slot"}" style="transform:rotate(${(i - (g.team.length - 1) / 2) * 7}deg) translateX(calc(${(i - (g.team.length - 1) / 2) * 1.6} * var(--u)))"></i>`;
+        h = `<div class="pile">${s}</div><p class="hk" style="margin-top:calc(1.4 * var(--u))">${ORD[g.round]} 원정</p><p class="hs">${g.step === "mission" ? `카드 ${k} / ${g.team.length}` : "결과 공개"}</p>`; break;
       }
       case "lady":
-        h = `<div class="ripple"><img class="roundimg" src="${img("lady")}" alt=""></div><p class="hk" style="margin-top:1.6cqw;color:var(--teal)">호수의 여인</p>`; break;
+        h = `<div class="ripple"><img class="roundimg" src="${img("lady")}" alt=""></div><p class="hk" style="margin-top:calc(1.6 * var(--u));color:var(--teal)">호수의 여인</p>`; break;
       case "assassin":
-        h = `<img class="roundimg red" src="${img("assassin")}" alt=""><p class="hk" style="margin-top:1.6cqw;color:var(--red-hi)">멀린은 누구인가</p>`; break;
+        h = `<img class="roundimg red" src="${img("assassin")}" alt=""><p class="hk" style="margin-top:calc(1.6 * var(--u));color:var(--red-hi)">멀린은 누구인가</p>`; break;
     }
     $("hub").innerHTML = `<div class="hub-in">${h}</div>`;
   }
