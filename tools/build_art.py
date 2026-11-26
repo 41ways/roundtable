@@ -102,3 +102,21 @@ c.save(os.path.join(OUT, "crown.webp"), quality=90); print("crown", c.size)
 for k in ["bg", "win", "lose"]:
     im = clean(Image.open(os.path.join(RAW, "scenes", k + ".png")))
     im.save(os.path.join(OUT, k + ".webp"), quality=80); print(k, im.size)
+
+# 판 화면용 (2026-11-27 둘째 손질): 탁자·원정대 표식·출정·성공·실패 장면
+def disc(name, out, size, shrink=.0):
+    """남색 바탕 위 동그란 물건: 가장 큰 원을 찾아 동그랗게 오려 낸다"""
+    im = clean(Image.open(os.path.join(RAW, "stage", name + ".png")))
+    a = key_out(im).getchannel("A").point(lambda v: 255 if v > 128 else 0)
+    l, t, r, b = a.getbbox(); cx, cy = (l + r) / 2, (t + b) / 2; rad = min(r - l, b - t) / 2 * (1 - shrink)
+    big = 4; m = Image.new("L", (im.width * big, im.height * big), 0)
+    ImageDraw.Draw(m).ellipse(((cx - rad) * big, (cy - rad) * big, (cx + rad) * big, (cy + rad) * big), fill=255)
+    m = m.resize(im.size, Image.LANCZOS)
+    o = im.convert("RGBA"); o.putalpha(m)
+    o = o.crop((round(cx - rad), round(cy - rad), round(cx + rad), round(cy + rad))).resize((size, size), Image.LANCZOS)
+    o.save(os.path.join(OUT, out + ".webp"), quality=86); print(out, o.size)
+disc("table", "table", 900, .004)
+disc("token", "token", 160, .01)
+for k in ["depart", "ret_ok", "ret_fail"]:
+    im = clean(Image.open(os.path.join(RAW, "stage", k + ".png")))
+    im.save(os.path.join(OUT, k + ".webp"), quality=78); print(k, im.size)
