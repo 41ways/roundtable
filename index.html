@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>원탁 — 다섯 원정, 숨은 반역자</title>
+<meta name="description" content="태블릿 하나로 5~10명이 둘러앉아 하는 숨은 역할 게임. 원탁의 기사와 반역자, 다섯 번의 원정.">
+<meta property="og:title" content="원탁 — 다섯 원정, 숨은 반역자">
+<meta property="og:description" content="태블릿 하나로 5~10명이 하는 숨은 역할 게임. 비공식 팬 프로젝트.">
+<meta property="og:image" content="https://41ways.github.io/roundtable/art/og.jpg">
+<meta name="theme-color" content="#0b1124">
+<link rel="icon" href="art/crown.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Myeongjo:wght@700;800&display=swap">
+<style>
+/* 카멜롯의 밤: 위에 성과 다섯 원정 방패 → 가운데 둘러앉은 사람들 → 아래 지금 할 일. 비밀 화면은 전체를 덮는 가림막 */
+:root {
+  color-scheme: dark;
+  --bg: #0b1124;
+  --bg-2: #121a36;
+  --ink: #eef1fb;
+  --dim: #9aa6c8;
+  --line: rgba(238, 241, 251, .12);
+  --panel: rgba(255, 255, 255, .045);
+  --gold: #f2c76b;
+  --gold-hi: #ffe2a0;
+  --gold-deep: #9a6a1c;
+  --red: #e2566a;
+  --red-hi: #ffb3bd;
+  --red-deep: #6d1626;
+  --teal: #7fd6cf;
+  --r: 10px;
+  --f-head: "Nanum Myeongjo", "AppleMyungjo", serif;
+  --f-body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55;
+  background: radial-gradient(ellipse 90% 50% at 50% 0%, #1d2a58 0%, transparent 70%), linear-gradient(180deg, var(--bg-2), var(--bg) 60%);
+  background-attachment: fixed;
+  -webkit-tap-highlight-color: transparent;
+}
+.wrap { max-width: 1160px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+h1, h2, h3, h4 { margin: 0; font-weight: 800; text-wrap: balance; }
+p { margin: 0; }
+b { color: #fff; }
+
+/* 버튼 */
+.btn { border: 1px solid var(--line); background: rgba(255, 255, 255, .06); padding: 11px 16px; border-radius: 8px; font-size: 15px; transition: background .15s, border-color .15s, transform .1s, filter .15s; }
+.btn:hover:not(:disabled) { background: rgba(255, 255, 255, .11); border-color: rgba(255, 255, 255, .3); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .35; cursor: not-allowed; }
+.btn.gold { background: linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, #d9a443); border-color: var(--gold); color: #2a1a05; font-weight: 700; box-shadow: 0 8px 26px -10px rgba(242, 199, 107, .8); }
+.btn.gold:hover:not(:disabled) { filter: brightness(1.06); background: linear-gradient(180deg, #fff0c4, var(--gold) 55%, #d9a443); }
+.btn.red { background: linear-gradient(180deg, #f0727f, var(--red) 55%, #b23246); border-color: var(--red); color: #fff; font-weight: 700; }
+.btn.big { padding: 15px 26px; font-size: 18px; }
+.btn.wide { width: 100%; }
+.btn.ghost { background: transparent; }
+.btn.sm { padding: 7px 11px; font-size: 13.5px; }
+
+/* 머리 */
+.hero { position: relative; overflow: hidden; isolation: isolate; }
+.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; z-index: -2; transition: filter 1.2s; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(11, 17, 36, .35) 0%, rgba(11, 17, 36, .15) 40%, rgba(11, 17, 36, .72) 78%, var(--bg) 100%); }
+.hero.win .hero-bg { filter: sepia(.35) saturate(1.3) brightness(1.15); }
+.hero.lose .hero-bg { filter: grayscale(.4) brightness(.6) sepia(.5) hue-rotate(-30deg) saturate(2); }
+.topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-top: calc(env(safe-area-inset-top, 0px) + 16px); }
+.brand h1 { font-family: var(--f-head); font-size: clamp(46px, 8vw, 78px); line-height: 1; letter-spacing: .05em; text-shadow: 0 2px 18px rgba(0, 0, 0, .6), 0 0 30px rgba(242, 199, 107, .25); }
+.brand p { font-family: var(--f-head); font-weight: 700; font-size: clamp(13px, 1.8vw, 16px); letter-spacing: .12em; color: var(--gold-hi); text-shadow: 0 1px 6px #000; margin-top: 4px; }
+.topnav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.topnav .btn { background: rgba(11, 17, 36, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* 다섯 원정 */
+.quests { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(4px, 1.6vw, 18px); padding: clamp(18px, 3.4vw, 34px) 0 14px; }
+.quest { position: relative; text-align: center; }
+.quest .sh { position: relative; width: min(84px, 15vw); aspect-ratio: 26 / 30; margin: 0 auto; }
+.quest .sh img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .55)); transition: transform .4s, filter .4s; }
+.quest .sh .n { position: absolute; inset: 22% 0 auto; font-family: var(--f-head); font-size: clamp(16px, 3vw, 26px); color: #2b3450; text-shadow: 0 1px 0 rgba(255, 255, 255, .5); }
+.quest.ok .sh .n, .quest.fail .sh .n { display: none; }
+.quest.future .sh img { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .55)) brightness(.55) saturate(.6); }
+.quest.now .sh img { filter: drop-shadow(0 0 14px rgba(255, 226, 160, .85)) drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); transform: translateY(-4px) scale(1.06); }
+.quest.just .sh img { animation: stamp .9s cubic-bezier(.2, 1.4, .4, 1); }
+.quest .lab { margin-top: 6px; font-size: clamp(11.5px, 1.6vw, 14px); color: var(--dim); line-height: 1.3; text-shadow: 0 1px 4px #000; }
+.quest .lab b { display: block; font-family: var(--f-head); font-size: clamp(13px, 1.9vw, 16px); color: var(--ink); }
+.quest.now .lab b { color: var(--gold-hi); }
+.quest.ok .lab { color: var(--gold); }
+.quest.fail .lab { color: var(--red-hi); }
+.two { display: inline-block; white-space: nowrap; margin-top: 3px; font-size: 11px; padding: 0 5px; border: 1px solid rgba(226, 86, 106, .6); color: var(--red-hi); border-radius: 3px; }
+@keyframes stamp { 0% { transform: scale(.4) rotate(-10deg); opacity: 0; } 60% { transform: scale(1.18) rotate(3deg); opacity: 1; } 100% { transform: none; } }
+
+/* 상황줄 */
+.status { display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; padding: 6px 0 14px; border-bottom: 1px solid var(--line); }
+.status h2 { font-family: var(--f-head); font-size: clamp(19px, 2.8vw, 25px); }
+.status h2 small { font-family: var(--f-body); font-weight: 400; font-size: 14px; color: var(--dim); margin-left: 8px; }
+.meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13.5px; color: var(--dim); }
+.rejects { display: flex; align-items: center; gap: 5px; }
+.rejects i { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid rgba(238, 241, 251, .3); display: inline-block; transform: rotate(45deg); margin: 0 2px; }
+.rejects i.on { background: var(--red); border-color: var(--red); }
+.rejects i.last { border-style: dashed; border-color: var(--red); }
+.timer { font-variant-numeric: tabular-nums; }
+.timer.run { color: var(--gold-hi); }
+.timer.out { color: var(--red-hi); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+.ladytag { display: inline-flex; align-items: center; gap: 6px; }
+.ladytag img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1px solid var(--teal); }
+
+main { position: relative; z-index: 2; padding-block: 18px 40px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 880px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; }
+.panel h3 { font-family: var(--f-head); font-size: 20px; margin-bottom: 6px; }
+.kicker { font-size: 12.5px; letter-spacing: .12em; color: var(--gold); }
+.lead { color: var(--dim); font-size: 15px; }
+.lead b { color: var(--ink); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.stack { display: grid; gap: 14px; }
+.note { font-size: 13.5px; color: var(--dim); }
+.warn { font-size: 13.5px; color: var(--red-hi); }
+.tip { font-size: 13.5px; color: var(--dim); border-left: 3px solid var(--gold-deep); padding: 4px 0 4px 10px; }
+.tip b { color: var(--gold-hi); }
+
+/* 자리 */
+.seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.seat { position: relative; display: grid; justify-items: center; gap: 3px; padding: 18px 6px 10px; background: rgba(255, 255, 255, .035); border: 1px solid var(--line); border-radius: var(--r); text-align: center; transition: border-color .15s, background .15s, transform .12s; }
+.seat:disabled { cursor: default; }
+.seat.pickable:hover { border-color: rgba(242, 199, 107, .55); }
+.seat.pickable:active { transform: scale(.97); }
+.seat-av { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-head); font-size: 22px; background: radial-gradient(circle at 35% 30%, #2f3d6e, #141b36); border: 2px solid rgba(238, 241, 251, .22); }
+.seat-name { font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seat-tag { font-size: 12px; color: var(--dim); min-height: 18px; }
+.seat .crown { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 34px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6)); }
+.seat .lady { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--teal); }
+.seat.lead .seat-av { border-color: var(--gold); box-shadow: 0 0 16px -2px rgba(242, 199, 107, .7); }
+.seat.lead .seat-tag { color: var(--gold-hi); }
+.seat.on { background: rgba(242, 199, 107, .12); border-color: var(--gold); }
+.seat.on .seat-av { background: radial-gradient(circle at 35% 30%, #8a6420, #3a2508); }
+.seat.target { background: rgba(226, 86, 106, .16); border-color: var(--red); }
+.seat.past { opacity: .4; }
+.seat.yes .seat-tag { color: var(--gold-hi); }
+.seat.no .seat-tag { color: var(--red-hi); }
+.seat .seal { position: absolute; top: -10px; right: -8px; width: 46px; height: 46px; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .6)); }
+.seat.flip-in .seal { animation: pop .5s cubic-bezier(.2, 1.5, .4, 1) both; }
+.seat.evil-shown { border-color: rgba(226, 86, 106, .6); }
+@keyframes pop { 0% { transform: scale(0) rotate(-30deg); } 100% { transform: none; } }
+
+/* 기록 */
+.log { display: grid; gap: 8px; max-height: 380px; overflow: auto; padding-right: 4px; }
+.log-item { border-left: 3px solid var(--line); padding: 2px 0 2px 10px; font-size: 13.5px; color: var(--dim); }
+.log-item.ok { border-color: var(--gold); }
+.log-item.bad { border-color: var(--red); }
+.log-item.lady { border-color: var(--teal); }
+.log-item .t { color: var(--ink); }
+.tag-yes { color: var(--gold-hi); }
+.tag-no { color: var(--red-hi); }
+.log-empty { color: var(--dim); font-size: 14px; }
+
+/* 설정 */
+.setup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 22px; align-items: start; }
+@media (max-width: 880px) { .setup { grid-template-columns: minmax(0, 1fr); } }
+.stepper { display: flex; align-items: center; gap: 12px; }
+.stepper output { font-family: var(--f-head); font-size: 42px; min-width: 2.2ch; text-align: center; line-height: 1; }
+.stepper .btn { width: 46px; height: 46px; padding: 0; font-size: 22px; }
+.split { font-size: 14px; color: var(--dim); }
+.split .g { color: var(--gold-hi); } .split .e { color: var(--red-hi); }
+.names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.names label { display: flex; align-items: center; gap: 8px; background: rgba(0, 0, 0, .22); border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; }
+.names label span { color: var(--dim); font-size: 13px; min-width: 2ch; }
+.names input { flex: 1; min-width: 0; background: none; border: 0; padding: 11px 0; outline: none; }
+.names label:focus-within { border-color: var(--gold); }
+.comp { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+.chip { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: #0d1328; }
+.chip img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.chip .cap { position: absolute; inset: auto 0 0; padding: 16px 6px 5px; font-size: 13px; background: linear-gradient(transparent, rgba(5, 8, 16, .94)); font-family: var(--f-head); font-weight: 700; text-align: center; }
+.chip .cnt { position: absolute; top: 5px; right: 5px; font-size: 12px; background: rgba(5, 8, 16, .8); padding: 0 6px; border-radius: 3px; }
+.chip.good { border-color: rgba(242, 199, 107, .45); }
+.chip.evil { border-color: rgba(226, 86, 106, .5); }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0, 0, 0, .18); text-align: left; width: 100%; }
+.opt[aria-pressed="true"] { border-color: rgba(242, 199, 107, .6); background: rgba(242, 199, 107, .08); }
+.opt .box { flex: none; width: 20px; height: 20px; border-radius: 4px; border: 1.5px solid var(--dim); margin-top: 2px; display: grid; place-items: center; }
+.opt[aria-pressed="true"] .box { background: var(--gold); border-color: var(--gold); }
+.opt[aria-pressed="true"] .box::after { content: ""; width: 9px; height: 5px; border: 2px solid #2a1a05; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+.opt .t { font-family: var(--f-head); font-weight: 700; font-size: 16px; }
+.opt .d { font-size: 13px; color: var(--dim); }
+.opt .side-g { color: var(--gold); } .opt .side-e { color: var(--red-hi); } .opt .side-r { color: var(--teal); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex-wrap: wrap; }
+.seg button { border: 0; background: none; padding: 9px 14px; font-size: 14px; color: var(--dim); }
+.seg button[aria-pressed="true"] { background: rgba(242, 199, 107, .18); color: var(--ink); }
+.sub-h { font-family: var(--f-head); font-weight: 700; font-size: 15px; color: var(--ink); }
+
+/* 역할 확인 */
+.reveal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 12px; }
+.rtile { position: relative; padding: 0; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: #0d1328; text-align: center; }
+.rtile img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; transition: filter .3s; }
+.rtile .nm { display: block; padding: 8px 6px 10px; font-family: var(--f-head); font-weight: 700; font-size: 17px; }
+.rtile.seen img { filter: grayscale(.9) brightness(.4); }
+.rtile .stamp { position: absolute; top: 36%; left: 50%; transform: translate(-50%, -50%) rotate(-10deg); border: 2px solid var(--gold); color: var(--gold-hi); font-family: var(--f-head); font-weight: 800; font-size: 15px; padding: 2px 9px; background: rgba(11, 17, 36, .85); border-radius: 4px; }
+
+/* 가림막 */
+.ov { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: auto; overscroll-behavior: contain;
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 20px) max(16px, env(safe-area-inset-left, 0px));
+  background: radial-gradient(ellipse at 50% 25%, #1c2852, #060a17 75%); }
+.ov-in { width: min(100%, 760px); display: grid; gap: 18px; justify-items: center; text-align: center; animation: fadeUp .35s ease-out; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } }
+.ov-in.still { animation: none; }
+.ov-back { width: min(240px, 56vw); aspect-ratio: 1; object-fit: cover; border-radius: 14px; box-shadow: 0 0 0 1px rgba(242, 199, 107, .4), 0 20px 60px -10px rgba(242, 199, 107, .35); }
+.ov h2 { font-family: var(--f-head); font-size: clamp(26px, 5vw, 38px); }
+.ov .lead { max-width: 34em; }
+.dots { display: flex; gap: 6px; justify-content: center; }
+.dots i { width: 9px; height: 9px; border-radius: 2px; transform: rotate(45deg); background: var(--line); }
+.dots i.done { background: var(--gold); }
+.ov-close { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* 길게 눌러 보는 역할 카드 */
+.hold { position: relative; width: min(100%, 680px); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.hold .cover { display: grid; justify-items: center; gap: 12px; padding: 10px; border-radius: 16px; transition: opacity .2s; }
+.hold .cover img { width: min(260px, 60vw); aspect-ratio: 1; border-radius: 14px; object-fit: cover; box-shadow: 0 0 0 1px rgba(242, 199, 107, .45), 0 20px 50px -14px rgba(242, 199, 107, .45); }
+.hold .cover .press { font-family: var(--f-head); font-weight: 800; font-size: 20px; color: var(--gold-hi); }
+.hold .cover .press small { display: block; font-family: var(--f-body); font-weight: 400; font-size: 13px; color: var(--dim); }
+.hold { display: grid; align-items: center; justify-items: center; }
+.hold > .cover, .hold > .face { grid-area: 1 / 1; }
+.hold .face { width: 100%; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s; display: grid; align-items: center; justify-items: center; }
+.hold.on .face { opacity: 1; visibility: visible; }
+.hold.on .cover { opacity: 0; }
+
+.rolecard { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 20px; text-align: left; width: 100%; align-items: center; background: linear-gradient(160deg, #18224a, #0c1230); border: 1.5px solid rgba(242, 199, 107, .5); border-radius: 16px; padding: 18px; box-shadow: 0 24px 70px -20px rgba(0, 0, 0, .8); }
+.rolecard.evil { background: linear-gradient(160deg, #3a1020, #140810); border-color: rgba(226, 86, 106, .6); }
+@media (max-width: 640px) { .rolecard { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; } .rolecard figure { max-width: 220px; } }
+.rolecard figure { position: relative; margin: 0; width: 100%; }
+.rolecard figure img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.rolecard .side { display: inline-block; font-size: 13px; padding: 1px 8px; border-radius: 4px; border: 1px solid var(--gold); color: var(--gold-hi); }
+.rolecard.evil .side { border-color: var(--red); color: var(--red-hi); }
+.rc-who { color: var(--dim); font-size: 14px; }
+.rc-role { font-family: var(--f-head); font-size: clamp(36px, 6.5vw, 56px); line-height: 1.05; margin: 4px 0 8px; word-break: keep-all; color: var(--gold-hi); }
+.rolecard.evil .rc-role { color: var(--red-hi); }
+.rc-goal { font-size: 14px; color: var(--ink); margin: 6px 0 4px; }
+.know { margin-top: 12px; padding: 10px 12px; border: 1px dashed rgba(238, 241, 251, .3); border-radius: 8px; background: rgba(0, 0, 0, .25); }
+.know h4 { font-family: var(--f-head); font-size: 14px; color: var(--dim); font-weight: 700; }
+.know .names-list { font-size: 21px; font-family: var(--f-head); font-weight: 800; }
+.know .sub { font-size: 13.5px; color: var(--dim); margin-top: 4px; }
+
+/* 원정 카드 */
+.cards { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; perspective: 1000px; }
+.mcard { position: relative; width: clamp(110px, 18vw, 170px); aspect-ratio: 5 / 7; border: 0; padding: 0; background: none; }
+.mcard .face, .mcard .back { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .6s; overflow: hidden; box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .8); }
+.mcard .back { background: #0d1328 center / cover; border: 1.5px solid rgba(242, 199, 107, .5); }
+.mcard .face { transform: rotateY(180deg); display: grid; align-content: end; }
+.mcard .face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mcard .face .lab { position: relative; padding: 18px 6px 10px; font-family: var(--f-head); font-weight: 800; font-size: clamp(20px, 3vw, 28px); letter-spacing: .12em; text-align: center; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); }
+.mcard .face.ok { border: 2px solid var(--gold); } .mcard .face.ok .lab { color: var(--gold-hi); }
+.mcard .face.fail { border: 2px solid var(--red); } .mcard .face.fail .lab { color: var(--red-hi); }
+.mcard.open .face { transform: rotateY(0); }
+.mcard.open .back { transform: rotateY(-180deg); }
+.mcard.static .face { transform: none; }
+button.mcard:disabled { cursor: not-allowed; }
+button.mcard:disabled .face { filter: grayscale(.9) brightness(.4); }
+button.mcard:not(:disabled):hover .face { transform: translateY(-5px); }
+.mcard .dis { position: absolute; inset: 40% 6px auto; font-size: 13px; color: #fff; z-index: 2; text-shadow: 0 1px 4px #000; }
+.ov .mcard { width: clamp(84px, min(19vw, 24vh), 180px); }
+.ov .cards.reveal { flex-wrap: nowrap; gap: clamp(6px, 1.6vw, 16px); }
+
+.verdict { font-family: var(--f-head); font-size: clamp(34px, 6.5vw, 58px); line-height: 1.1; word-break: keep-all; }
+.verdict.ok { color: var(--gold-hi); text-shadow: 0 0 30px rgba(242, 199, 107, .55); }
+.verdict.fail { color: var(--red-hi); text-shadow: 0 0 30px rgba(226, 86, 106, .5); }
+.bigshield { width: min(150px, 34vw, 22vh); animation: stamp .9s cubic-bezier(.2, 1.4, .4, 1); filter: drop-shadow(0 10px 20px rgba(0, 0, 0, .6)); }
+
+/* 표 */
+.votebig { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+.votebig button { width: clamp(140px, 32vw, 200px); border: 0; background: none; display: grid; justify-items: center; gap: 6px; padding: 8px; border-radius: 14px; }
+.votebig button img { width: 100%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .6)); transition: transform .15s; }
+.votebig button:hover img { transform: translateY(-4px) rotate(-3deg); }
+.votebig .t { font-family: var(--f-head); font-weight: 800; font-size: 28px; }
+.votebig .y .t { color: var(--gold-hi); } .votebig .n .t { color: var(--red-hi); }
+.votebig small { font-size: 13px; color: var(--dim); }
+.tally { font-family: var(--f-head); font-size: 22px; }
+.banner { padding: 14px 16px; border-radius: var(--r); font-family: var(--f-head); font-weight: 800; font-size: 20px; }
+.banner.ok { background: rgba(242, 199, 107, .12); border: 1px solid rgba(242, 199, 107, .55); }
+.banner.bad { background: rgba(226, 86, 106, .14); border: 1px solid rgba(226, 86, 106, .6); }
+.banner small { display: block; font-family: var(--f-body); font-weight: 400; font-size: 14px; color: var(--dim); margin-top: 2px; }
+
+/* 자객·호수 */
+.feature { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 18px; align-items: center; }
+.feature img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--red); box-shadow: 0 12px 40px -12px rgba(226, 86, 106, .7); }
+.feature.lady img { border-color: var(--teal); box-shadow: 0 12px 40px -12px rgba(127, 214, 207, .6); }
+@media (max-width: 520px) { .feature { grid-template-columns: 92px minmax(0, 1fr); } }
+.loyal { display: grid; justify-items: center; gap: 8px; }
+.loyal img { width: min(170px, 40vw); filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .6)); animation: stamp .9s cubic-bezier(.2, 1.4, .4, 1); }
+
+/* 끝 */
+.end-hero { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); }
+.end-hero img { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; }
+.end-hero .txt { position: absolute; inset: auto 0 0; padding: 60px 18px 18px; text-align: center; background: linear-gradient(transparent, rgba(6, 9, 20, .92)); display: grid; gap: 4px; justify-items: center; }
+.end-hero .verdict { font-size: clamp(34px, 7vw, 70px); }
+.end-hero .lead { color: #d7dcef; max-width: 40em; }
+.cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; }
+.cast .chip .cap small { display: block; font-family: var(--f-body); font-weight: 400; font-size: 12px; color: var(--dim); }
+.cast .chip.mark { outline: 3px solid var(--red); outline-offset: 2px; }
+.recap { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.recap .q { text-align: center; font-size: 12.5px; color: var(--dim); }
+.recap .q img { width: min(56px, 100%); }
+.recap .q b { display: block; font-size: 13px; }
+
+/* 규칙 */
+.rules { text-align: left; width: 100%; display: grid; gap: 18px; }
+.rules h3 { font-family: var(--f-head); font-size: 20px; color: var(--gold-hi); }
+.rules ol, .rules ul { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.tbl { overflow-x: auto; }
+.tbl table { border-collapse: collapse; font-size: 14px; min-width: 100%; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: center; white-space: nowrap; }
+.tbl th { color: var(--dim); font-weight: 400; }
+.codex { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.codex .ent { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.codex img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; }
+.codex .nm { font-family: var(--f-head); font-weight: 700; }
+.codex .ds { font-size: 13px; color: var(--dim); }
+
+/* 고지 */
+.legal { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.7; color: var(--dim); text-align: left; }
+.legal a { color: var(--gold-hi); }
+.rules .legal { margin-top: 0; }
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); transform: translateX(-50%); z-index: 80; background: rgba(11, 17, 36, .94); border: 1px solid var(--gold); color: var(--ink); padding: 10px 16px; border-radius: 8px; font-size: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); animation: fadeUp .25s ease-out; }
+
+@media (max-width: 560px) {
+  .brand p { white-space: nowrap; font-size: 12px; letter-spacing: .06em; }
+  .topnav { gap: 4px; max-width: 58%; }
+  .topnav .btn { padding: 6px 8px; font-size: 12.5px; }
+  .reveal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .rtile .nm { font-size: 15px; padding: 6px 4px 8px; }
+  .names { grid-template-columns: minmax(0, 1fr); }
+  .seats { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+  .seat-av { width: 42px; height: 42px; font-size: 19px; }
+  .panel { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <img class="hero-bg" id="heroBg" src="art/bg.webp" alt="">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><h1>원탁</h1><p>다섯 원정, 숨은 반역자</p></div>
+      <nav class="topnav" id="topnav"></nav>
+    </div>
+    <div class="quests" id="quests" aria-label="다섯 원정 진행"></div>
+  </div>
+</header>
+<div class="wrap"><div class="status" id="status"></div></div>
+<main class="wrap" id="main"></main>
+<div class="ov" id="ov" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+  // ───────── 규칙 데이터 ─────────
+  const V = "r1";
+  const img = k => `art/${k}.webp?v=${V}`;
+  const ROLES = {
+    guard:    { name: "원탁 기사", side: "good", art: ["guardA", "guardB", "guardC"], blurb: "아서 왕에게 충성을 맹세한 기사. 아는 것은 없지만 표와 말로 반역자를 가려낼 수 있다.",
+                tip: "누가 원정을 망쳤는지 기록을 보며 따져 보세요. 실패한 원정에 계속 끼는 사람이 수상합니다." },
+    star:     { name: "멀린", side: "good", art: ["star"], blurb: "앞날을 내다보는 마법사. 반역자의 얼굴을 안다.",
+                tip: "아는 걸 대놓고 말하면 마지막에 자객이 당신을 찾아냅니다. 표와 은근한 말로 이끄세요." },
+    watch:    { name: "퍼시벌", side: "good", art: ["watch"], blurb: "성배를 찾는 기사. 마법사의 기운 둘을 느낀다. 하나는 진짜 멀린, 하나는 흉내 내는 모르가나.",
+                tip: "진짜 멀린을 알아내 그 뜻을 따르고, 자객의 눈을 당신에게 돌려 멀린을 지키세요." },
+    spy:      { name: "반역 기사", side: "evil", art: ["spyA", "spyB"], blurb: "원탁에 앉아 있지만 마음은 모드레드에게 가 있다. 동료를 알고, 원정에서 배신할 수 있다.",
+                tip: "처음 원정부터 배신하면 바로 들킵니다. 신뢰를 쌓고 결정적인 원정에서 배신하세요." },
+    assassin: { name: "자객", side: "evil", art: ["assassin"], blurb: "원정이 세 번 성공하면 정체를 드러내고 멀린을 찾아 단 한 번 지목한다.",
+                tip: "판 내내 누가 반역자를 너무 잘 아는지 지켜보세요. 마지막 지목이 당신 몫입니다." },
+    wisp:     { name: "모르가나", side: "evil", art: ["wisp"], blurb: "아서의 이복누이이자 마녀. 퍼시벌 눈에는 멀린과 똑같이 보인다.",
+                tip: "멀린인 척하세요. 퍼시벌이 당신을 믿게 만들면 원탁이 흔들립니다." },
+    newmoon:  { name: "모드레드", side: "evil", art: ["newmoon"], blurb: "반역의 우두머리. 멀린의 예지에도 잡히지 않는다.",
+                tip: "멀린도 당신을 모릅니다. 가장 믿음직한 원탁 기사처럼 행동하세요." },
+    wander:   { name: "아그라베인", side: "evil", art: ["wander"], blurb: "반역 편이지만 홀로 움직인다. 동료를 모르고, 동료도 그를 모른다. 멀린에게는 보인다.",
+                tip: "누가 동료인지 모르니 원정 결과와 표를 보고 짐작하세요. 동료들도 당신을 찾고 있습니다." },
+  };
+  const SIDE = { good: "원탁", evil: "반역" };
+  const SPLIT = { 5: [3, 2], 6: [4, 2], 7: [4, 3], 8: [5, 3], 9: [6, 3], 10: [6, 4] };
+  const SIZES = { 5: [2, 3, 2, 3, 3], 6: [2, 3, 4, 3, 4], 7: [2, 3, 3, 4, 4], 8: [3, 4, 4, 5, 5], 9: [3, 4, 4, 5, 5], 10: [3, 4, 4, 5, 5] };
+  const ORD = ["첫째", "둘째", "셋째", "넷째", "다섯째"];
+  const OPTS = [
+    { k: "watch", side: "good", t: "퍼시벌", d: "멀린과 모르가나, 기운 둘을 느낀다" },
+    { k: "wisp", side: "evil", t: "모르가나", d: "퍼시벌에게 멀린으로 보인다" },
+    { k: "newmoon", side: "evil", t: "모드레드", d: "멀린에게 보이지 않는다" },
+    { k: "wander", side: "evil", t: "아그라베인", d: "반역끼리도 서로 모른다" },
+  ];
+  const defaultOpts = n => ({ watch: true, wisp: true, newmoon: n === 7 || n >= 9, wander: n === 10 });
+  const needTwo = (n, r) => n >= 7 && r === 3;
+  const LADY_AFTER = [1, 2, 3];   // 둘째·셋째·넷째 원정이 끝난 뒤
+
+  // ───────── 도구 ─────────
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const J = (w, a, b) => { const c = w.charCodeAt(w.length - 1); if (c < 0xAC00 || c > 0xD7A3) return `${w}${a}(${b})`; return w + ((c - 0xAC00) % 28 ? a : b); };
+  const STORE = "roundtable.v1", PREF = "roundtable.pref";
+  const load = () => { try { return JSON.parse(localStorage.getItem(STORE) || "null"); } catch { return null; } };
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch {} };
+  const pref = (() => { try { return JSON.parse(localStorage.getItem(PREF) || "{}"); } catch { return {}; } })();
+  const savePref = () => { try { localStorage.setItem(PREF, JSON.stringify(pref)); } catch {} };
+  if (pref.sound == null) pref.sound = true;
+
+  let S; // 저장되는 상태
+  let UI = { ov: null, flipTimer: null, justDone: -1, voteFlash: false, timer: null, toastT: null };
+
+  const freshCfg = p => ({
+    n: p?.n ?? 6, names: p?.names ?? Array(10).fill(""), opts: p?.opts ?? defaultOpts(p?.n ?? 6),
+    voteMode: p?.voteMode ?? "open", lady: p?.lady ?? ((p?.n ?? 6) >= 7), timer: p?.timer ?? 0,
+  });
+  const fresh = p => ({ phase: "setup", cfg: freshCfg(p), g: null, undo: [] });
+
+  const G = () => S.g;
+  const N = () => S.g.players.length;
+  const nameOf = i => S.g.players[i].name;
+  const roleOf = i => S.g.players[i].role;
+  const sideOf = i => ROLES[roleOf(i)].side;
+  const nextSeat = i => (i + 1) % N();
+  const okCount = () => G().quests.filter(q => q && q.result === "ok").length;
+  const failCount = () => G().quests.filter(q => q && q.result === "fail").length;
+
+  // ───────── 소리 (합성음, 파일 없음) ─────────
+  let AC = null;
+  function tone(freq, dur = .18, type = "sine", vol = .14, at = 0) {
+    if (!pref.sound) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === "suspended") AC.resume();
+      const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + .05);
+    } catch {}
+  }
+  const SFX = {
+    tap: () => tone(660, .06, "triangle", .05),
+    flip: () => tone(420, .09, "triangle", .1),
+    ok: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .5, "triangle", .12, i * .09)),
+    fail: () => [330, 262, 196].forEach((f, i) => tone(f, .55, "sawtooth", .06, i * .14)),
+    vote: () => [392, 494].forEach((f, i) => tone(f, .25, "triangle", .1, i * .07)),
+    bell: () => [880, 1320].forEach((f, i) => tone(f, 1.1, "sine", .12, i * .02)),
+    doom: () => [110, 104, 98].forEach((f, i) => tone(f, .9, "sawtooth", .07, i * .25)),
+    win: () => [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, .45, "triangle", .12, i * .13)),
+    lady: () => [740, 988, 1175].forEach((f, i) => tone(f, .7, "sine", .09, i * .12)),
+  };
+
+  // 화면 꺼짐 막기 (판 중에만)
+  let lock = null;
+  async function keepAwake(on) {
+    try {
+      if (on && !lock && "wakeLock" in navigator && document.visibilityState === "visible") { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); }
+      if (!on && lock) { await lock.release(); lock = null; }
+    } catch {}
+  }
+  document.addEventListener("visibilitychange", () => { if (S?.phase === "game" && G()?.step !== "end") keepAwake(true); });
+
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(UI.toastT); UI.toastT = setTimeout(() => { t.hidden = true; }, 2200);
+  }
+
+  function evilSpecials(o) { return ["wisp", "newmoon", "wander"].filter(k => o[k]).length; }
+  function composition(cfg) {
+    const [good, evil] = SPLIT[cfg.n], o = cfg.opts;
+    const g = ["star"]; if (o.watch) g.push("watch"); while (g.length < good) g.push("guard");
+    const e = ["assassin"]; ["wisp", "newmoon", "wander"].forEach(k => { if (o[k] && e.length < evil) e.push(k); }); while (e.length < evil) e.push("spy");
+    return { g, e };
+  }
+  function displayNames(cfg) {
+    const used = new Map();
+    return Array.from({ length: cfg.n }, (_, i) => {
+      const nm = (cfg.names[i] || "").trim().slice(0, 10) || `${i + 1}번`;
+      const c = used.get(nm) || 0; used.set(nm, c + 1);
+      return c ? `${nm}${c + 1}` : nm;
+    });
+  }
+
+  // ───────── 되돌리기 (공개된 단계에서만) ─────────
+  const UNDO_STEPS = ["team", "vote", "voteResult"];
+  function snap() { S.undo = (S.undo || []).concat(JSON.stringify(S.g)).slice(-25); }
+  function clearUndo() { S.undo = []; }
+  function undo() {
+    if (!S.undo?.length || !UNDO_STEPS.includes(G().step)) return;
+    S.g = JSON.parse(S.undo.pop()); UI.voteFlash = false; commit(); toast("한 단계 되돌렸습니다");
+  }
+
+  // ───────── 진행 ─────────
+  function startGame() {
+    const cfg = S.cfg, names = displayNames(cfg), { g, e } = composition(cfg);
+    const roles = shuffle([...g, ...e]);
+    const artCount = {};
+    const players = names.map((name, i) => {
+      const r = roles[i], arts = ROLES[r].art, c = artCount[r] = (artCount[r] ?? Math.floor(Math.random() * arts.length)) + 1;
+      return { name, role: r, art: arts[c % arts.length] };
+    });
+    const leader = Math.floor(Math.random() * players.length);
+    const lady = cfg.lady && players.length >= 5 ? (leader - 1 + players.length) % players.length : null;
+    S.g = {
+      players, seen: players.map(() => false), step: "reveal",
+      round: 0, quests: [null, null, null, null, null], leader, rejects: 0,
+      team: [], votes: {}, cards: [], pending: null, flipped: 0, history: [], target: null, winner: null, reason: "",
+      lady: lady == null ? null : { holder: lady, past: [lady], log: [], pick: null },
+      started: Date.now(), timerUsed: false,
+    };
+    S.phase = "game"; S.undo = []; UI.ov = null; stopTimer(); commit();
+    window.scrollTo({ top: 0 });
+    keepAwake(true);
+    window.norara && window.norara.ev("start", { n: players.length });
+  }
+  function proposeDone() { snap(); const g = G(); g.votes = {}; g.step = "vote"; stopTimer(); commit(); }
+  function resolveVote() {
+    snap();
+    const g = G(), n = N();
+    const yes = g.players.filter((_, i) => g.votes[i] === true).length;
+    const ok = yes * 2 > n;
+    g.history.push({ round: g.round, attempt: g.rejects + 1, leader: g.leader, team: g.team.slice(), votes: g.players.map((_, i) => !!g.votes[i]), ok });
+    if (!ok) g.rejects += 1;
+    g.step = "voteResult"; UI.voteFlash = true; commit(); SFX.vote();
+  }
+  function afterVote() {
+    const g = G(), last = g.history[g.history.length - 1];
+    if (last.ok) { clearUndo(); g.step = "mission"; g.cards = []; commit(); return; }
+    snap();
+    if (g.rejects >= 5) return endGame("evil", `${ORD[g.round]} 원정에서 원정대가 다섯 번 연달아 부결됐습니다. 원탁이 갈라지고 반역이 왕국을 삼켰습니다.`);
+    g.leader = nextSeat(g.leader); g.team = []; g.votes = {}; g.step = "team"; commit();
+  }
+  function submitCard(c) {
+    const g = G(); g.cards.splice(Math.floor(Math.random() * (g.cards.length + 1)), 0, c);
+    if (g.cards.length >= g.team.length) {
+      const fails = g.cards.filter(x => x === "fail").length, need = needTwo(N(), g.round) ? 2 : 1;
+      g.pending = { result: fails >= need ? "fail" : "ok", fails, team: g.team.slice(), cards: shuffle(g.cards), need };
+      g.cards = []; g.flipped = 0; g.step = "missionReveal"; UI.ov = null;
+    }
+    commit();
+  }
+  function flipAll() {
+    if (UI.flipTimer) return;
+    const g = G();
+    const tick = () => {
+      g.flipped += 1; save(); renderOv(); SFX.flip();
+      if (g.flipped < g.pending.cards.length) UI.flipTimer = setTimeout(tick, 800);
+      else UI.flipTimer = setTimeout(() => {
+        UI.flipTimer = null; g.quests[g.round] = g.pending; UI.justDone = g.round; commit();
+        (g.pending.result === "ok" ? SFX.ok : SFX.fail)();
+        setTimeout(() => { UI.justDone = -1; }, 1200);
+      }, 800);
+    };
+    UI.flipTimer = setTimeout(tick, 200);
+  }
+  function afterMission() {
+    const g = G();
+    if (failCount() >= 3) return endGame("evil", "원정 세 번이 배신으로 무너졌습니다. 카멜롯은 반역자의 손에 떨어졌습니다.");
+    if (okCount() >= 3) { g.step = "assassin"; g.target = null; clearUndo(); commit(); SFX.doom(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (g.lady && LADY_AFTER.includes(g.round)) { g.step = "lady"; g.lady.pick = null; clearUndo(); commit(); return; }
+    nextRound();
+  }
+  function nextRound() {
+    const g = G();
+    g.round += 1; g.rejects = 0; g.leader = nextSeat(g.leader); g.team = []; g.votes = {}; g.pending = null; g.step = "team"; clearUndo(); commit();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function ladyDone() {
+    const g = G(), L = g.lady;
+    L.log.push({ from: L.holder, to: L.pick, round: g.round });
+    L.past.push(L.pick); L.holder = L.pick; L.pick = null; UI.ov = null;
+    nextRound();
+  }
+  function assassinate() {
+    const g = G(), t = g.target, star = g.players.findIndex(p => p.role === "star");
+    const killer = nameOf(g.players.findIndex(p => p.role === "assassin"));
+    if (t === star) endGame("evil", `원정은 세 번 성공했지만 자객 ${J(killer, "이", "가")} 멀린 ${J(nameOf(star), "을", "를")} 찾아냈습니다.`);
+    else endGame("good", `자객 ${J(killer, "은", "는")} ${J(nameOf(t), "을", "를")} 지목했습니다. 진짜 멀린은 ${J(nameOf(star), "이었", "였")}습니다.`);
+  }
+  function endGame(winner, reason) {
+    const g = G(); g.winner = winner; g.reason = reason; g.step = "end"; UI.ov = null; clearUndo(); stopTimer(); commit();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    (winner === "good" ? SFX.win : SFX.doom)();
+    keepAwake(false);
+    window.norara && window.norara.ev("end", { n: N(), sec: Math.round((Date.now() - (g.started || Date.now())) / 1000), win: winner });
+  }
+
+  // ───────── 토론 타이머 ─────────
+  function startTimer() {
+    const sec = S.cfg.timer; if (!sec) return;
+    stopTimer(); UI.timer = { end: Date.now() + sec * 1000, rang: false };
+    UI.timer.iv = setInterval(tickTimer, 250); tickTimer();
+  }
+  function stopTimer() { if (UI.timer?.iv) clearInterval(UI.timer.iv); UI.timer = null; }
+  function tickTimer() {
+    const el = document.getElementById("timer"); if (!UI.timer) return;
+    const left = Math.max(0, Math.ceil((UI.timer.end - Date.now()) / 1000));
+    if (left === 0 && !UI.timer.rang) { UI.timer.rang = true; SFX.bell(); toast("토론 시간이 끝났습니다"); }
+    if (el) { el.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; el.className = `timer ${left ? "run" : "out"}`; }
+  }
+
+  // 아는 것
+  function knowledge(i) {
+    const g = G(), r = roleOf(i), has = k => g.players.some(p => p.role === k);
+    const others = g.players.map((_, j) => j).filter(j => j !== i);
+    const list = js => js.map(j => `<b>${esc(nameOf(j))}</b>`).join(", ");
+    if (r === "star") {
+      const seen = others.filter(j => sideOf(j) === "evil" && roleOf(j) !== "newmoon");
+      return { h: "멀린의 눈에 비친 반역자", body: seen.length ? list(seen) : "아무도 보이지 않습니다", sub: has("newmoon") ? "모드레드는 예지에 잡히지 않아 이 목록에 없습니다. 누가 어떤 역할인지는 모릅니다." : "누가 어떤 역할인지는 모릅니다." };
+    }
+    if (r === "watch") {
+      const seen = shuffle(others.filter(j => ["star", "wisp"].includes(roleOf(j))));
+      return { h: "느껴지는 마법사의 기운", body: list(seen), sub: seen.length > 1 ? "둘 중 하나는 진짜 멀린, 하나는 모르가나입니다. 진짜를 지켜 주세요." : "이 사람이 멀린입니다. 자객에게 들키지 않게 지켜 주세요." };
+    }
+    if (r === "wander") return { h: "홀로 걷는 길", body: "동료를 모릅니다", sub: "다른 반역자도 당신을 모릅니다. 멀린에게는 보입니다. 원정에서 배신할 수 있습니다." };
+    if (ROLES[r].side === "evil") {
+      const mates = others.filter(j => sideOf(j) === "evil" && roleOf(j) !== "wander");
+      const subs = [];
+      if (r === "assassin") subs.push("원정이 세 번 성공하면 멀린을 한 번 지목합니다. 맞히면 반역이 이깁니다.");
+      if (r === "wisp") subs.push("퍼시벌에게는 당신이 멀린으로 보입니다.");
+      if (r === "newmoon") subs.push("멀린은 당신을 보지 못합니다.");
+      if (has("wander")) subs.push("아그라베인 하나가 어딘가에 홀로 숨어 있습니다. 서로 모릅니다.");
+      subs.push("원정에서 충성과 배신 중 하나를 고를 수 있습니다.");
+      return { h: "함께하는 반역자", body: mates.length ? list(mates) : "없음", sub: subs.join(" ") };
+    }
+    return { h: "아는 것", body: "없음", sub: "표와 말로 반역자를 가려내세요. 원정에서는 충성만 낼 수 있습니다." };
+  }
+
+  // ───────── 그리기 ─────────
+  const $ = id => document.getElementById(id);
+
+  function renderQuests() {
+    const n = S.phase === "game" ? N() : S.cfg.n, sizes = SIZES[n], g = S.phase === "game" ? G() : null;
+    $("quests").innerHTML = sizes.map((sz, r) => {
+      const q = g?.quests[r], now = g && !["end", "reveal"].includes(g.step) && r === g.round && !q;
+      const st = q ? q.result : now ? "now" : "future";
+      const sh = q ? (q.result === "ok" ? "sh_ok" : "sh_fail") : "sh_empty";
+      const lab = q ? (q.result === "ok" ? "성공" : `실패 · 배신 ${q.fails}`) : `원정대 ${sz}명`;
+      return `<div class="quest ${st} ${UI.justDone === r ? "just" : ""}">
+        <div class="sh"><img src="${img(sh)}" alt=""><span class="n">${r + 1}</span></div>
+        <div class="lab"><b>${ORD[r]}</b>${lab}${needTwo(n, r) && !q ? `<br><span class="two">배신 2장 필요</span>` : ""}</div>
+      </div>`;
+    }).join("");
+    const hero = $("hero"), end = g?.step === "end";
+    hero.classList.toggle("win", end && g.winner === "good");
+    hero.classList.toggle("lose", end && g.winner === "evil");
+  }
+  function rejectsHTML(k) {
+    let s = ""; for (let i = 0; i < 5; i++) s += `<i class="${i < k ? "on" : ""} ${i === 4 ? "last" : ""}"></i>`;
+    return `<span class="rejects" title="같은 원정에서 다섯 번 연달아 부결되면 반역 승리">${s}<span>부결 ${k}/5</span></span>`;
+  }
+  function renderTop() {
+    const nav = [];
+    const g = S.phase === "game" ? G() : null;
+    if (g && S.undo?.length && UNDO_STEPS.includes(g.step)) nav.push(`<button class="btn sm" data-act="undo">↶ 되돌리기</button>`);
+    if (g && !["end", "reveal"].includes(g.step)) nav.push(`<button class="btn sm" data-act="recheck">내 역할 다시 보기</button>`);
+    nav.push(`<button class="btn sm" data-act="sound" aria-pressed="${pref.sound}">${pref.sound ? "소리 켬" : "소리 끔"}</button>`);
+    nav.push(`<button class="btn sm" data-act="rules">규칙</button>`);
+    if (g) nav.push(`<button class="btn sm" data-act="quit">처음으로</button>`);
+    $("topnav").innerHTML = nav.join("");
+    const st = $("status");
+    if (!g || ["reveal", "end"].includes(g.step)) { st.innerHTML = ""; st.hidden = true; return; }
+    st.hidden = false;
+    let head;
+    if (g.step === "assassin") head = `마지막 지목<small>원정이 세 번 성공했습니다</small>`;
+    else if (g.step === "lady") head = `호수의 여인<small>${ORD[g.round]} 원정이 끝났습니다</small>`;
+    else head = `${ORD[g.round]} 원정<small>원정대 ${SIZES[N()][g.round]}명${needTwo(N(), g.round) ? " · 배신 2장이어야 실패" : ""}</small>`;
+    const meta = [];
+    if (!["assassin", "lady"].includes(g.step)) meta.push(rejectsHTML(g.rejects));
+    if (g.lady && g.step !== "assassin") meta.push(`<span class="ladytag"><img src="${img("lady")}" alt="">호수의 여인 · ${esc(nameOf(g.lady.holder))}</span>`);
+    if (S.cfg.timer && g.step === "team") meta.push(UI.timer ? `<span id="timer" class="timer run"></span>` : `<button class="btn sm" data-act="timer">⏱ 토론 ${S.cfg.timer / 60}분 시작</button>`);
+    st.innerHTML = `<h2>${head}</h2><div class="meta">${meta.join("")}</div>`;
+    if (UI.timer) tickTimer();
+  }
+
+  function seatsHTML(mode) {
+    const g = G();
+    return `<div class="seats">${g.players.map((p, i) => {
+      const lead = i === g.leader && !["assassin", "lady"].includes(g.step), on = g.team.includes(i) && !["assassin", "lady"].includes(g.step);
+      let tag = lead && on ? "대장 · 원정대" : lead ? "대장" : on ? "원정대" : "", cls = ["seat"], badge = "";
+      if (lead) cls.push("lead");
+      if (on) cls.push("on");
+      let act = "", dis = true;
+      if (mode === "pick") { act = "pick"; dis = false; cls.push("pickable"); }
+      if (mode === "openvote") {
+        act = "tvote"; dis = false; cls.push("pickable");
+        const v = g.votes[i];
+        if (v === true) { cls.push("yes"); tag = "찬성"; badge = `<img class="seal" src="${img("seal_yes")}" alt="">`; }
+        else if (v === false) { cls.push("no"); tag = "반대"; badge = `<img class="seal" src="${img("seal_no")}" alt="">`; }
+        else tag = "눌러서 기록";
+      }
+      if (mode === "result") {
+        const v = g.history[g.history.length - 1].votes[i];
+        badge = `<img class="seal" src="${img(v ? "seal_yes" : "seal_no")}" alt="${v ? "찬성" : "반대"}">`;
+        tag = v ? "찬성" : "반대"; cls.push(v ? "yes" : "no");
+        if (UI.voteFlash) cls.push("flip-in");
+      }
+      if (mode === "target") {
+        const ai = g.players.findIndex(q => q.role === "assassin");
+        if (sideOf(i) === "evil") { cls.push("evil-shown"); tag = i === ai ? "자객" : "반역"; }
+        else { act = "target"; dis = false; cls.push("pickable"); }
+        if (g.target === i) { cls.push("target"); tag = "지목"; }
+      }
+      if (mode === "lady") {
+        const L = g.lady;
+        if (i === L.holder) tag = "호수의 여인";
+        else if (L.past.includes(i)) { cls.push("past"); tag = "이미 가졌음"; }
+        else { act = "ladypick"; dis = false; cls.push("pickable"); }
+        if (L.pick === i) { cls.push("target"); tag = "살펴볼 사람"; }
+      }
+      const ladyMark = g.lady && g.lady.holder === i && g.step !== "assassin" ? `<img class="lady" src="${img("lady")}" alt="호수의 여인">` : "";
+      return `<button class="${cls.join(" ")}" ${act ? `data-act="${act}" data-i="${i}"` : ""} ${dis ? "disabled" : ""} style="${mode === "result" ? `animation-delay:${i * 70}ms` : ""}">
+        ${lead ? `<img class="crown" src="${img("crown")}" alt="대장">` : ""}${ladyMark}${badge}<span class="seat-av">${esc([...p.name][0])}</span><span class="seat-name">${esc(p.name)}</span><span class="seat-tag">${tag}</span></button>`;
+    }).join("")}</div>`;
+  }
+  function logHTML() {
+    const g = G();
+    const items = [];
+    g.history.forEach(h => items.push({ round: h.round, k: 0, html: (() => {
+      const q = g.quests[h.round];
+      const last = g.history.filter(x => x.round === h.round && x.ok).pop() === h;
+      const res = h.ok ? (q && last ? (q.result === "ok" ? ` → <span class="tag-yes">성공</span>` : ` → <span class="tag-no">실패(배신 ${q.fails})</span>`) : " → 원정 중") : "";
+      const yes = h.votes.map((v, i) => v ? nameOf(i) : null).filter(Boolean), no = h.votes.map((v, i) => v ? null : nameOf(i)).filter(Boolean);
+      return `<div class="log-item ${h.ok ? "ok" : "bad"}"><span class="t">${ORD[h.round]} 원정 · ${h.attempt}번째 제안 · 대장 ${esc(nameOf(h.leader))}</span><br>
+        원정대 ${h.team.map(i => esc(nameOf(i))).join(", ")} — ${h.ok ? "<span class=tag-yes>가결</span>" : "<span class=tag-no>부결</span>"}${res}<br>
+        찬성: ${yes.map(esc).join(", ") || "없음"} / 반대: ${no.map(esc).join(", ") || "없음"}</div>`;
+    })() }));
+    (g.lady?.log || []).forEach(l => items.push({ round: l.round, k: 1, html: `<div class="log-item lady"><span class="t">호수의 여인 · ${ORD[l.round]} 원정 뒤</span><br>${esc(nameOf(l.from))} → ${esc(nameOf(l.to))}의 충성을 살펴봄</div>` }));
+    if (!items.length) return `<p class="log-empty">아직 표결이 없습니다. 찬성·반대 표는 모두 공개 정보라 여기서 다시 볼 수 있습니다.</p>`;
+    items.sort((a, b) => a.round - b.round || a.k - b.k);
+    return `<div class="log">${items.reverse().map(x => x.html).join("")}</div>`;
+  }
+
+  function renderSetup() {
+    const c = S.cfg, [good, evil] = SPLIT[c.n], { g, e } = composition(c), espec = evilSpecials(c.opts);
+    const count = arr => arr.reduce((m, r) => (m[r] = (m[r] || 0) + 1, m), {});
+    const chips = (arr, side) => Object.entries(count(arr)).map(([r, k]) => `<div class="chip ${side}"><img src="${img(ROLES[r].art[0])}" alt=""><span class="cap">${ROLES[r].name}</span>${k > 1 ? `<span class="cnt">×${k}</span>` : ""}</div>`).join("");
+    const names = Array.from({ length: c.n }, (_, i) => `<label for="name-${i}"><span>${i + 1}</span><input id="name-${i}" data-name="${i}" maxlength="10" placeholder="${i + 1}번 자리" value="${esc(c.names[i] || "")}" autocomplete="off" enterkeyhint="next"></label>`).join("");
+    const opts = OPTS.map(o => {
+      const on = !!c.opts[o.k], block = !on && o.side === "evil" && espec >= evil - 1;
+      return `<button class="opt" data-act="opt" data-k="${o.k}" aria-pressed="${on}" ${block ? "disabled" : ""}><span class="box"></span><span><span class="t">${o.t}</span> <span class="d"><span class="${o.side === "good" ? "side-g" : "side-e"}">${SIDE[o.side]}</span> · ${o.d}</span>${block ? `<br><span class="d">반역 자리가 모자랍니다</span>` : ""}</span></button>`;
+    }).join("");
+    const seg = (act, cur, list) => `<div class="seg" role="group">${list.map(([v, t]) => `<button data-act="${act}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join("")}</div>`;
+    $("main").innerHTML = `
+      <div class="setup">
+        <section class="panel stack">
+          <div><p class="kicker">모일 사람</p><h3>몇 명이 둘러앉았나요</h3></div>
+          <div class="row" style="justify-content:space-between">
+            <div class="stepper"><button class="btn" data-act="n-" aria-label="한 명 빼기" ${c.n <= 5 ? "disabled" : ""}>−</button><output>${c.n}</output><button class="btn" data-act="n+" aria-label="한 명 더하기" ${c.n >= 10 ? "disabled" : ""}>+</button></div>
+            <p class="split"><span class="g">원탁 ${good}</span> · <span class="e">반역 ${evil}</span></p>
+          </div>
+          <p class="note">앉은 순서대로(시계 방향) 적어 주세요. 원정대장은 이 순서로 넘어갑니다.</p>
+          <div class="names">${names}</div>
+          <p class="tip"><b>처음이라면</b> 위의 <b>규칙</b>을 한 번 읽고 시작하세요. 한 판은 30분 안팎입니다.</p>
+        </section>
+        <section class="panel stack">
+          <div><p class="kicker">이번 판의 얼굴들</p><h3>역할 구성</h3></div>
+          <div class="comp">${chips(g, "good")}${chips(e, "evil")}</div>
+          <p class="note">멀린과 자객은 항상 들어갑니다. 빈자리는 원탁 기사와 반역 기사가 채웁니다.</p>
+          <div class="opts">${opts}</div>
+          ${c.opts.wisp && !c.opts.watch ? `<p class="warn">퍼시벌이 없으면 모르가나는 평범한 반역 기사와 같습니다.</p>` : ""}
+          <div class="opts"><button class="opt" data-act="lady" aria-pressed="${!!c.lady}"><span class="box"></span><span><span class="t">호수의 여인</span> <span class="d"><span class="side-r">규칙</span> · 둘째·셋째·넷째 원정 뒤, 한 사람의 편을 몰래 살펴본다 (7명 이상 추천)</span></span></button></div>
+          <div class="stack" style="gap:6px"><p class="sub-h">찬성·반대 표결</p>
+            ${seg("vmode", c.voteMode, [["open", "엄지로 동시에 공개"], ["secret", "돌려가며 몰래 입력"]])}
+            <p class="note">${c.voteMode === "open" ? "모두 엄지를 동시에 들고 한 사람이 화면에 옮겨 적습니다. 빠릅니다." : "태블릿을 돌려 한 명씩 고른 뒤 한꺼번에 공개합니다."}</p></div>
+          <div class="stack" style="gap:6px"><p class="sub-h">원정대 토론 타이머</p>
+            ${seg("tmode", c.timer, [[0, "없음"], [60, "1분"], [120, "2분"], [180, "3분"]])}</div>
+          <button class="btn gold big wide" data-act="start">역할 나누기</button>
+        </section>
+      </div>${legalHTML()}`;
+  }
+
+  function renderReveal() {
+    const g = G(), done = g.seen.every(Boolean);
+    $("main").innerHTML = `
+      <section class="panel stack">
+        <div><p class="kicker">역할 확인 · ${g.seen.filter(Boolean).length} / ${N()}</p><h3>한 명씩 태블릿을 받아 자기 이름을 누르세요</h3>
+        <p class="lead">다른 사람은 고개를 돌립니다. 카드는 <b>길게 누르는 동안만</b> 보입니다.</p></div>
+        <div class="reveal-grid">${g.players.map((p, i) => `<button class="rtile ${g.seen[i] ? "seen" : ""}" data-act="role" data-i="${i}"><img src="${img("back")}" alt=""><span class="nm">${esc(p.name)}</span>${g.seen[i] ? `<span class="stamp">확인</span>` : ""}</button>`).join("")}</div>
+        <div class="row" style="justify-content:space-between">
+          <p class="note">${done ? `첫 원정대장은 <b>${esc(nameOf(g.leader))}</b>입니다.${g.lady ? ` 호수의 여인은 <b>${esc(nameOf(g.lady.holder))}</b>에게 있습니다.` : ""}` : "모두 확인하면 첫 원정을 떠납니다."}</p>
+          <button class="btn gold big" data-act="begin" ${done ? "" : "disabled"}>첫 원정으로</button>
+        </div>
+      </section>`;
+  }
+
+  function renderGame() {
+    const g = G(), need = SIZES[N()][g.round];
+    let act = "", seats = "";
+    switch (g.step) {
+      case "team":
+        seats = seatsHTML("pick");
+        act = `<p class="kicker">원정대 꾸리기</p><h3>대장 ${J(esc(nameOf(g.leader)), "이", "가")} ${need}명을 고릅니다</h3>
+          <p class="lead">자기 자신도 넣을 수 있습니다. 위에서 사람을 눌러 고르세요. 고르기 전에 충분히 이야기하세요.</p>
+          <p class="tally">${g.team.length} / ${need}</p>
+          <button class="btn gold big" data-act="propose" ${g.team.length === need ? "" : "disabled"}>이 원정대로 표결</button>
+          ${g.round === 0 && g.rejects === 0 ? `<p class="tip"><b>첫 원정</b>은 정보가 거의 없습니다. 고른 이유를 서로 묻고, 표를 기록해 두세요.</p>` : ""}
+          ${g.rejects === 4 ? `<p class="warn">이번에도 부결되면 반역이 바로 이깁니다.</p>` : ""}`;
+        break;
+      case "vote":
+        if (S.cfg.voteMode === "open") {
+          seats = seatsHTML("openvote");
+          const set = Object.keys(g.votes).length;
+          act = `<p class="kicker">표결 · 엄지로 동시에</p><h3>하나, 둘, 셋에 모두 엄지를 드세요</h3>
+            <p class="lead">원정대: <b>${g.team.map(i => esc(nameOf(i))).join(", ")}</b><br>위로 들면 <b>찬성</b>, 아래로 내리면 <b>반대</b>. 사람을 눌러 표를 옮겨 적습니다(한 번 더 누르면 바뀜). 과반이 찬성해야 떠납니다.</p>
+            <p class="tally">${set} / ${N()} 기록</p>
+            <div class="row"><button class="btn" data-act="allyes">나머지 찬성</button><button class="btn" data-act="allno">나머지 반대</button><button class="btn ghost" data-act="clearvote">다시 적기</button></div>
+            <button class="btn gold big" data-act="tally" ${set === N() ? "" : "disabled"}>결과 공개</button>`;
+        } else {
+          seats = seatsHTML("none");
+          const got = Object.keys(g.votes).length;
+          act = `<p class="kicker">표결 · 돌려가며 몰래</p><h3>대장부터 차례로 표를 냅니다</h3>
+            <p class="lead">원정대: <b>${g.team.map(i => esc(nameOf(i))).join(", ")}</b>. 한 명씩 받아 찬성·반대를 고르면 모두 낸 뒤 한꺼번에 공개합니다.</p>
+            <p class="tally">${got} / ${N()} 냄</p>
+            <button class="btn gold big" data-act="svote">${got ? "이어서 받기" : "표 모으기 시작"}</button>`;
+        }
+        break;
+      case "voteResult": {
+        seats = seatsHTML("result");
+        const h = g.history[g.history.length - 1], yes = h.votes.filter(Boolean).length;
+        act = h.ok
+          ? `<div class="banner ok">찬성 ${yes} : 반대 ${N() - yes} — 원정을 떠납니다<small>원정대 ${h.team.map(i => esc(nameOf(i))).join(", ")}</small></div>
+             <button class="btn gold big" data-act="aftervote">원정 떠나기</button>`
+          : `<div class="banner bad">찬성 ${yes} : 반대 ${N() - yes} — 부결<small>${g.rejects >= 5 ? "다섯 번째 부결입니다. 원탁이 갈라집니다." : `대장 자리가 ${esc(nameOf(nextSeat(g.leader)))}에게 넘어갑니다. 이 원정에서 부결 ${g.rejects}/5`}</small></div>
+             <button class="btn ${g.rejects >= 5 ? "red" : "gold"} big" data-act="aftervote">${g.rejects >= 5 ? "결과 보기" : "대장 넘기기"}</button>`;
+        break;
+      }
+      case "mission": {
+        seats = seatsHTML("none");
+        const got = g.cards.length;
+        act = `<p class="kicker">원정</p><h3>원정대가 몰래 카드를 냅니다</h3>
+          <p class="lead"><b>${g.team.map(i => esc(nameOf(i))).join(", ")}</b> 순서로 태블릿을 넘깁니다. 원탁 편은 충성만, 반역 편은 충성과 배신 중 하나를 냅니다.</p>
+          <p class="tally">${got} / ${g.team.length} 냄</p>
+          <button class="btn gold big" data-act="mission">${got ? "이어서 받기" : `${esc(nameOf(g.team[0]))}부터 시작`}</button>`;
+        break;
+      }
+      case "missionReveal":
+        seats = seatsHTML("none");
+        act = `<p class="kicker">${ORD[g.round]} 원정 결과</p><h3>모두 함께 카드를 뒤집습니다</h3>`;
+        break;
+      case "lady": {
+        seats = seatsHTML("lady");
+        const L = g.lady;
+        act = `<div class="feature lady"><img src="${img("lady")}" alt=""><div>
+            <p class="kicker">호수의 여인</p><h3>${J(esc(nameOf(L.holder)), "이", "가")} 한 사람의 편을 살펴봅니다</h3>
+            <p class="lead">위에서 한 명을 고르세요. 전에 호수의 여인을 가졌던 사람은 고를 수 없습니다. 본 결과는 말해도 되고, 거짓말을 해도 됩니다.</p></div></div>
+          ${L.pick == null ? `<p class="note">살펴볼 사람을 누르세요.</p>` : `<div class="banner ok">${J(esc(nameOf(L.pick)), "을", "를")} 살펴볼까요?<small>살펴본 뒤 호수의 여인은 ${esc(nameOf(L.pick))}에게 넘어갑니다</small></div>`}
+          <button class="btn gold big" data-act="ladygo" ${L.pick == null ? "disabled" : ""}>몰래 살펴보기</button>`;
+        break;
+      }
+      case "assassin": {
+        seats = seatsHTML("target");
+        const ai = g.players.findIndex(p => p.role === "assassin");
+        const evils = g.players.map((_, i) => i).filter(i => sideOf(i) === "evil");
+        act = `<div class="feature"><img src="${img(g.players[ai].art)}" alt=""><div>
+            <p class="kicker">반역자들이 정체를 드러냅니다</p><h3>${J(esc(nameOf(ai)), "은", "는")} 자객이었습니다</h3>
+            <p class="lead">반역 편: <b>${evils.map(i => esc(nameOf(i))).join(", ")}</b>. 함께 의논한 뒤 자객이 멀린이라고 생각하는 한 명을 지목합니다. 맞히면 반역의 역전승입니다.</p></div></div>
+          ${g.target == null ? `<p class="note">위에서 한 명을 누르세요.</p>` : `<div class="banner bad">${J(esc(nameOf(g.target)), "을", "를")} 멀린으로 지목할까요?<small>되돌릴 수 없습니다</small></div>`}
+          <button class="btn red big" data-act="kill" ${g.target == null ? "disabled" : ""}>지목하기</button>`;
+        break;
+      }
+    }
+    $("main").innerHTML = `
+      <div class="grid2">
+        <section class="stack">${seats}<div class="panel stack">${act}</div></section>
+        <aside class="panel"><h3>기록</h3>${logHTML()}</aside>
+      </div>`;
+    UI.voteFlash = false;
+  }
+
+  function faceHTML(c) {
+    return c === "ok"
+      ? `<div class="face ok"><img src="${img("q_ok")}" alt=""><span class="lab">충성</span></div>`
+      : `<div class="face fail"><img src="${img("q_fail")}" alt=""><span class="lab">배신</span></div>`;
+  }
+
+  function renderEnd() {
+    const g = G(), good = g.winner === "good";
+    const star = g.players.findIndex(p => p.role === "star");
+    const cast = g.players.map((p, i) => `<div class="chip ${ROLES[p.role].side} ${i === g.target ? "mark" : ""}"><img src="${img(p.art)}" alt=""><span class="cap">${esc(p.name)}<small>${ROLES[p.role].name} · ${SIDE[ROLES[p.role].side]}</small></span></div>`).join("");
+    const recap = g.quests.map((q, r) => `<div class="q"><img src="${img(q ? (q.result === "ok" ? "sh_ok" : "sh_fail") : "sh_empty")}" alt="" style="${q ? "" : "opacity:.35"}"><b>${ORD[r]}</b>${q ? `${q.team.map(i => esc(nameOf(i))).join(", ")}${q.fails ? `<br><span class="tag-no">배신 ${q.fails}</span>` : ""}` : "—"}</div>`).join("");
+    $("main").innerHTML = `
+      <section class="stack">
+        <div class="end-hero"><img src="${img(good ? "win" : "lose")}" alt="">
+          <div class="txt"><p class="verdict ${good ? "ok" : "fail"}">${good ? "카멜롯을 지켰다" : "카멜롯이 무너졌다"}</p>
+          <h3 style="font-family:var(--f-head);font-size:20px">${good ? "원탁의 승리" : "반역의 승리"}</h3>
+          <p class="lead">${esc(g.reason)}</p></div></div>
+        <div class="panel stack"><h3>모두의 정체</h3><div class="cast">${cast}</div>
+          ${g.target != null ? `<p class="note">붉은 테두리가 자객이 지목한 사람입니다. 멀린은 ${esc(nameOf(star))}.</p>` : ""}</div>
+        <div class="panel stack"><h3>원정 기록</h3><div class="recap">${recap}</div></div>
+        <div class="grid2"><div class="panel"><h3>표결 기록</h3>${logHTML()}</div>
+          <div class="panel stack"><h3>한 판 더</h3><p class="lead">같은 사람, 같은 구성으로 역할만 새로 나눕니다.</p>
+            <div class="row"><button class="btn gold big" data-act="again">같은 사람들로 다시</button><button class="btn" data-act="tosetup">설정 바꾸기</button></div></div></div>
+        ${legalHTML()}
+      </section>`;
+  }
+
+  // ───────── 가림막 ─────────
+  function coverHTML(i, kicker, step) {
+    return `<div class="ov-in">
+      <p class="kicker">${kicker}</p>
+      ${step || ""}
+      <img class="ov-back" src="${img("back")}" alt="">
+      <h2>${esc(nameOf(i))}의 차례</h2>
+      <p class="lead">태블릿을 <b>${esc(nameOf(i))}</b>에게 넘겨 주세요. 다른 사람은 화면에서 눈을 돌립니다.</p>
+      <button class="btn gold big" data-act="ov-open">제가 ${esc(nameOf(i))}입니다</button>
+    </div>`;
+  }
+  function dots(total, done) { let s = ""; for (let k = 0; k < total; k++) s += `<i class="${k < done ? "done" : ""}"></i>`; return `<div class="dots">${s}</div>`; }
+  function voteQueue() { const g = G(), q = []; for (let k = 0; k < N(); k++) q.push((g.leader + k) % N()); return q; }
+
+  function roleFace(i) {
+    const g = G(), p = g.players[i], R = ROLES[p.role], kn = knowledge(i);
+    return `<div class="rolecard ${R.side}">
+      <figure><img src="${img(p.art)}" alt=""></figure>
+      <div><p class="rc-who">${J(esc(p.name), "은", "는")}</p><p class="rc-role">${R.name}</p><span class="side">${SIDE[R.side]} 편</span>
+      <p class="rc-goal">${R.side === "good" ? "다섯 원정 중 셋을 성공시키면 이깁니다." : "원정 셋을 실패시키거나 마지막에 멀린을 찾으면 이깁니다."}</p>
+      <p class="note">${R.blurb}</p>
+      <div class="know"><h4>${kn.h}</h4><p class="names-list">${kn.body}</p><p class="sub">${kn.sub}</p></div>
+      <p class="tip" style="margin-top:10px"><b>요령</b> ${R.tip}</p></div>
+    </div>`;
+  }
+
+  function renderOv() {
+    const ov = $("ov"), o = UI.ov;
+    if (!o && S.phase === "game" && G().step === "missionReveal") {
+      const g = G(), key = `reveal${g.round}`, settled = String(!!g.quests[g.round]);
+      const cur = ov.querySelector(".ov-in[data-key]");
+      ov.hidden = false; document.body.style.overflow = "hidden";
+      if (cur && cur.dataset.key === key && cur.dataset.settled === settled) {
+        // 같은 화면이면 카드만 뒤집는다 (다시 그리면 뒤집기 움직임이 사라진다)
+        ov.querySelectorAll(".cards.reveal .mcard").forEach((el, k) => el.classList.toggle("open", k < g.flipped));
+        const fb = ov.querySelector('[data-act="flip"]'); if (fb) fb.disabled = g.flipped > 0;
+        return;
+      }
+      ov.innerHTML = revealHTML();
+      if (cur && cur.dataset.key === key) ov.firstElementChild.classList.add("still");
+      UI.lastOvKey = key; return;
+    }
+    if (!o) { ov.hidden = true; ov.innerHTML = ""; document.body.style.overflow = ""; UI.lastOvKey = null; return; }
+    ov.hidden = false; document.body.style.overflow = "hidden";
+    const ovKey = `${o.k}|${o.open ? 1 : 0}|${o.who ?? ""}|${o.k === "svote" ? Object.keys(G()?.votes || {}).length : o.k === "mission" ? G().cards.length : ""}`;
+    const same = ovKey === UI.lastOvKey; UI.lastOvKey = ovKey;
+    const g = G();
+    let h = "";
+    if (o.k === "rules") h = rulesHTML();
+    else if (o.k === "quit") h = `<div class="ov-in"><h2>처음으로 돌아갈까요?</h2><p class="lead">지금 판은 사라집니다. 적어 둔 이름과 설정은 남습니다.</p>
+        <div class="row" style="justify-content:center"><button class="btn" data-act="ov-x">계속하기</button><button class="btn red" data-act="quit-yes">판 접기</button></div></div>`;
+    else if (o.k === "pick") h = `<div class="ov-in"><p class="kicker">내 역할 다시 보기</p><h2>누구인가요?</h2>
+        <div class="reveal-grid" style="width:100%">${g.players.map((p, i) => `<button class="rtile" data-act="role" data-i="${i}"><img src="${img("back")}" alt=""><span class="nm">${esc(p.name)}</span></button>`).join("")}</div>
+        <button class="btn" data-act="ov-x">닫기</button></div>`;
+    else if (o.k === "role") {
+      if (!o.open) h = coverHTML(o.who, "역할 확인");
+      else h = `<div class="ov-in"><p class="kicker">${esc(nameOf(o.who))}의 역할</p>
+          <div class="hold" id="hold" data-hold><div class="cover"><img src="${img("back")}" alt=""><p class="press">길게 누르고 있으면 보여요<small>손을 떼면 다시 가려집니다</small></p></div><div class="face">${roleFace(o.who)}</div></div>
+          <button class="btn gold big" data-act="role-done" ${o.held ? "" : "disabled"}>다 봤어요 · 가리기</button></div>`;
+    } else if (o.k === "svote") {
+      const q = voteQueue(), pos = Object.keys(g.votes).length;
+      if (pos >= q.length) h = `<div class="ov-in"><p class="kicker">표결</p>${dots(q.length, pos)}<h2>모두 냈습니다</h2><p class="lead">태블릿을 가운데에 두고 함께 보세요.</p><button class="btn gold big" data-act="sv-reveal">한꺼번에 공개</button></div>`;
+      else if (!o.open) h = coverHTML(q[pos], `표결 · 원정대 ${g.team.map(i => esc(nameOf(i))).join(", ")}`, dots(q.length, pos));
+      else h = `<div class="ov-in"><p class="kicker">${esc(nameOf(q[pos]))}의 표</p><h2>이 원정대를 보낼까요?</h2>
+          <p class="lead">원정대: <b>${g.team.map(i => esc(nameOf(i))).join(", ")}</b> · 대장 ${esc(nameOf(g.leader))}</p>
+          <div class="votebig"><button class="y" data-act="sv" data-v="1"><img src="${img("seal_yes")}" alt=""><span class="t">찬성</span><small>보낸다</small></button><button class="n" data-act="sv" data-v="0"><img src="${img("seal_no")}" alt=""><span class="t">반대</span><small>막는다</small></button></div></div>`;
+    } else if (o.k === "mission") {
+      const pos = g.cards.length, who = g.team[pos];
+      if (!o.open) h = coverHTML(who, `${ORD[g.round]} 원정`, dots(g.team.length, pos));
+      else {
+        const good = sideOf(who) === "good";
+        const btn = c => `<button class="mcard static" data-act="card" data-v="${c}" ${good && c === "fail" ? "disabled" : ""} aria-label="${c === "ok" ? "충성" : "배신"}">${faceHTML(c)}${good && c === "fail" ? `<span class="dis">원탁 편은<br>충성만</span>` : ""}</button>`;
+        h = `<div class="ov-in"><p class="kicker">${esc(nameOf(who))}의 카드</p><h2>무엇을 낼까요?</h2>
+          <p class="lead">고르는 즉시 섞여 들어가고 화면이 가려집니다.</p>
+          <div class="cards">${o.order.map(btn).join("")}</div></div>`;
+      }
+    } else if (o.k === "lady") {
+      const L = g.lady;
+      if (!o.open) h = coverHTML(L.holder, "호수의 여인");
+      else {
+        const side = sideOf(L.pick);
+        h = `<div class="ov-in"><p class="kicker">호수의 여인 · ${esc(nameOf(L.holder))}만 보세요</p>
+          <div class="hold" id="hold" data-hold><div class="cover"><img src="${img("lady")}" alt=""><p class="press">길게 누르고 있으면 보여요<small>${esc(nameOf(L.pick))}의 편이 비칩니다</small></p></div>
+          <div class="face"><div class="loyal"><img src="${img(side === "good" ? "sh_ok" : "sh_fail")}" alt=""><h2>${esc(nameOf(L.pick))}</h2><p class="verdict ${side === "good" ? "ok" : "fail"}">${SIDE[side]} 편</p></div></div></div>
+          <button class="btn gold big" data-act="lady-done" ${o.held ? "" : "disabled"}>다 봤어요 · 가리기</button></div>`;
+      }
+    }
+    ov.innerHTML = h;
+    if (same && ov.firstElementChild) ov.firstElementChild.classList.add("still"); else ov.scrollTop = 0;
+    bindHold();
+  }
+
+  // 길게 눌러 보기
+  function bindHold() {
+    const el = document.getElementById("hold"); if (!el) return;
+    let t0 = 0;
+    const on = e => { e.preventDefault(); el.classList.add("on"); t0 = Date.now(); };
+    const off = () => {
+      if (!el.classList.contains("on")) return;
+      el.classList.remove("on");
+      if (Date.now() - t0 > 350 && UI.ov && !UI.ov.held) { UI.ov.held = true; const b = document.querySelector('[data-act="role-done"],[data-act="lady-done"]'); if (b) b.disabled = false; }
+    };
+    el.addEventListener("pointerdown", on);
+    ["pointerup", "pointercancel", "pointerleave"].forEach(ev => el.addEventListener(ev, off));
+    el.addEventListener("contextmenu", e => e.preventDefault());
+    el.tabIndex = 0;
+    el.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { if (!e.repeat) on(e); } });
+    el.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") off(); });
+  }
+
+  function revealHTML() {
+    const g = G(), p = g.pending, done = g.flipped >= p.cards.length, settled = !!g.quests[g.round];
+    const cards = p.cards.map((c, k) => `<div class="mcard ${k < g.flipped ? "open" : ""}"><div class="back" style="background-image:url(${img("back")})"></div>${faceHTML(c)}</div>`).join("");
+    return `<div class="ov-in" data-key="reveal${g.round}" data-settled="${settled}">
+      <p class="kicker">${ORD[g.round]} 원정 · 원정대 ${p.team.map(i => esc(nameOf(i))).join(", ")}</p>
+      ${settled ? `<p class="verdict ${p.result}">${p.result === "ok" ? "원정 성공" : "원정 실패"}</p>` : `<h2>섞인 카드 ${p.cards.length}장</h2>`}
+      <div class="cards reveal">${cards}</div>
+      ${settled ? `<img class="bigshield" src="${img(p.result === "ok" ? "sh_ok" : "sh_fail")}" alt=""><p class="lead">배신 ${p.fails}장${p.need === 2 ? " · 이번 원정은 배신 2장이어야 실패합니다" : ""}</p>
+        <button class="btn gold big" data-act="aftermission">${failCount() >= 3 || okCount() >= 3 ? "다음으로" : g.lady && LADY_AFTER.includes(g.round) ? "호수의 여인으로" : "다음 원정으로"}</button>`
+        : `<p class="lead">${p.need === 2 ? "이번 원정은 배신 2장이 나와야 실패합니다." : "배신이 한 장이라도 섞이면 실패합니다."}</p>
+        <button class="btn gold big" data-act="flip" ${g.flipped > 0 && !done ? "disabled" : ""}>한 장씩 뒤집기</button>`}
+    </div>`;
+  }
+
+  function legalHTML() {
+    return `<footer class="legal"><p>이 프로젝트는 보드게임 『레지스탕스: 아발론(The Resistance: Avalon)』을 바탕으로 한 비공식 팬 프로젝트입니다.<br>
+      본 프로젝트는 비영리이며, 어떠한 수익도 발생시키지 않습니다.<br>
+      『레지스탕스: 아발론』의 명칭 및 관련 상표에 대한 모든 권리는 원권리자(Indie Boards &amp; Cards)에게 있습니다.<br>
+      게임 속 그림은 AI(Gemini)로 새로 만든 창작물이며 원작의 그림을 쓰지 않았습니다.<br>
+      원권리자의 요청이 있을 경우 즉시 프로젝트를 비공개 전환 또는 삭제하겠습니다.<br>
+      문의: <a href="mailto:gyolno2@naver.com">gyolno2@naver.com</a></p></footer>`;
+  }
+
+  function rulesHTML() {
+    const n = S.phase === "game" ? N() : S.cfg.n;
+    const sizes = [5, 6, 7, 8, 9, 10].map(k => `<tr><td>${k}명</td><td>${SPLIT[k][0]} : ${SPLIT[k][1]}</td>${SIZES[k].map((s, r) => `<td>${s}${needTwo(k, r) ? "*" : ""}</td>`).join("")}</tr>`).join("");
+    const codex = Object.entries(ROLES).map(([k, R]) => `<div class="ent"><img src="${img(R.art[0])}" alt=""><div><div class="nm">${R.name} <span class="note">${SIDE[R.side]}</span></div><div class="ds">${R.blurb}</div></div></div>`).join("");
+    return `<div class="ov-in" style="width:min(100%,900px)"><button class="btn sm ov-close" data-act="ov-x">닫기</button>
+      <h2>원탁 놀이법</h2>
+      <div class="rules">
+        <div><h3>이야기</h3><p>아서 왕의 원탁에 반역자가 섞여 있습니다. 모드레드를 따르는 이들은 원정을 몰래 망치려 하고, 원탁의 기사들은 다섯 원정 가운데 셋을 성공시켜 카멜롯을 지켜야 합니다.</p></div>
+        <div><h3>준비</h3><p>태블릿 하나를 가운데 둡니다. 한 명씩 받아 자기 역할을 <b>길게 눌러</b> 확인합니다. 멀린은 반역자를, 반역자는 서로를 압니다.</p></div>
+        <div><h3>한 차례</h3><ol>
+          <li><b>원정대 꾸리기</b> — 대장(왕관)이 정해진 인원만큼 원정대를 고릅니다. 자기 자신도 됩니다.</li>
+          <li><b>표결</b> — 모두 동시에 찬성 또는 반대. 과반이 찬성이면 떠나고, 동수는 부결입니다. 부결되면 대장 자리가 옆 사람에게 넘어갑니다. 한 원정에서 <b>다섯 번 연달아</b> 부결되면 반역이 이깁니다.</li>
+          <li><b>원정</b> — 원정대원만 태블릿을 돌려 몰래 <b>충성</b>이나 <b>배신</b>을 냅니다. 원탁 편은 충성만 낼 수 있습니다.</li>
+          <li><b>결과</b> — 카드를 섞어 뒤집습니다. 배신이 한 장이라도 있으면 실패. 7명 이상이면 넷째 원정만 배신 2장이 필요합니다.</li>
+          <li>결과와 관계없이 대장 자리는 옆 사람에게 넘어갑니다.</li></ol></div>
+        <div><h3>끝</h3><ul><li>원정이 세 번 실패하면 반역 승리.</li><li>원정이 세 번 성공하면 반역자들이 정체를 밝히고, 자객이 멀린을 한 번 지목합니다. 맞히면 반역의 역전승, 틀리면 원탁 승리.</li></ul></div>
+        <div><h3>호수의 여인 (선택 규칙)</h3><p>판이 시작될 때 첫 대장의 오른쪽 사람이 갖습니다. 둘째·셋째·넷째 원정이 끝난 뒤, 가진 사람이 한 명을 골라 그 사람의 편(원탁/반역)을 몰래 봅니다. 그러면 호수의 여인은 그 사람에게 넘어가고, 전에 가졌던 사람은 다시 고를 수 없습니다. 본 것을 말할지, 거짓말할지는 자유입니다.</p></div>
+        <div><h3>편리한 기능</h3><ul><li><b>↶ 되돌리기</b> — 원정대 고르기·표 기록을 잘못 눌렀을 때 한 단계씩 되돌립니다. 몰래 낸 카드는 되돌릴 수 없습니다.</li><li><b>내 역할 다시 보기</b> — 판 중에 언제든 자기 카드를 다시 볼 수 있습니다.</li><li>판이 진행 중이면 화면이 꺼지지 않고, 새로고침해도 이어집니다.</li></ul></div>
+        <div><h3>인원과 원정대 크기</h3><div class="tbl"><table><thead><tr><th>인원</th><th>원탁 : 반역</th>${ORD.map(o => `<th>${o}</th>`).join("")}</tr></thead><tbody>${sizes}</tbody></table></div>
+          <p class="note">* 배신 2장이어야 실패하는 원정. 지금 설정은 ${n}명입니다.</p></div>
+        <div><h3>역할</h3><div class="codex">${codex}</div></div>
+        ${legalHTML()}
+      </div><button class="btn gold" data-act="ov-x">알겠어요</button></div>`;
+  }
+
+  function render() {
+    renderTop(); renderQuests();
+    if (S.phase === "setup") renderSetup();
+    else if (G().step === "reveal") renderReveal();
+    else if (G().step === "end") renderEnd();
+    else renderGame();
+    renderOv();
+  }
+  function commit() { save(); render(); }
+
+  // ───────── 손 ─────────
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+    const a = b.dataset.act, i = b.dataset.i != null ? +b.dataset.i : null, g = S.g;
+    switch (a) {
+      case "n-": case "n+": {
+        const n = Math.min(10, Math.max(5, S.cfg.n + (a === "n+" ? 1 : -1)));
+        if (n !== S.cfg.n) { S.cfg.n = n; S.cfg.opts = defaultOpts(n); S.cfg.lady = n >= 7; commit(); }
+        break;
+      }
+      case "opt": S.cfg.opts[b.dataset.k] = !S.cfg.opts[b.dataset.k]; commit(); break;
+      case "lady": S.cfg.lady = !S.cfg.lady; commit(); break;
+      case "vmode": S.cfg.voteMode = b.dataset.v; commit(); break;
+      case "tmode": S.cfg.timer = +b.dataset.v; commit(); break;
+      case "start": startGame(); break;
+      case "sound": pref.sound = !pref.sound; savePref(); renderTop(); if (pref.sound) SFX.tap(); break;
+      case "undo": undo(); break;
+      case "timer": startTimer(); renderTop(); break;
+      case "rules": UI.ov = { k: "rules" }; renderOv(); break;
+      case "quit": UI.ov = { k: "quit" }; renderOv(); break;
+      case "quit-yes": S = fresh(S.cfg); UI.ov = null; stopTimer(); keepAwake(false); commit(); break;
+      case "ov-x": UI.ov = null; renderOv(); break;
+      case "recheck": UI.ov = { k: "pick" }; renderOv(); break;
+      case "role": UI.ov = { k: "role", who: i, open: false }; renderOv(); break;
+      case "ov-open": UI.ov.open = true; if (UI.ov.k === "mission") UI.ov.order = ["ok", "fail"]; renderOv(); break;
+      case "role-done": g.seen[UI.ov.who] = true; UI.ov = null; commit(); break;
+      case "begin": g.step = "team"; commit(); break;
+      case "pick": {
+        const need = SIZES[N()][g.round], at = g.team.indexOf(i);
+        if (at >= 0) g.team.splice(at, 1); else if (g.team.length < need) g.team.push(i); else { toast(`원정대는 ${need}명입니다. 먼저 한 명을 빼세요`); break; }
+        SFX.tap(); commit(); break;
+      }
+      case "propose": proposeDone(); break;
+      case "tvote": g.votes[i] = g.votes[i] === true ? false : true; SFX.tap(); commit(); break;
+      case "allyes": g.players.forEach((_, k) => { if (g.votes[k] == null) g.votes[k] = true; }); commit(); break;
+      case "allno": g.players.forEach((_, k) => { if (g.votes[k] == null) g.votes[k] = false; }); commit(); break;
+      case "clearvote": g.votes = {}; commit(); break;
+      case "tally": resolveVote(); break;
+      case "svote": UI.ov = { k: "svote", open: false }; renderOv(); break;
+      case "sv": { const q = voteQueue(), pos = Object.keys(g.votes).length; g.votes[q[pos]] = b.dataset.v === "1"; UI.ov.open = false; save(); render(); break; }
+      case "sv-reveal": UI.ov = null; resolveVote(); break;
+      case "aftervote": afterVote(); break;
+      case "mission": UI.ov = { k: "mission", open: false }; renderOv(); break;
+      case "card": UI.ov.open = false; submitCard(b.dataset.v); break;
+      case "flip": flipAll(); renderOv(); break;
+      case "aftermission": afterMission(); break;
+      case "ladypick": g.lady.pick = i; SFX.tap(); commit(); break;
+      case "ladygo": UI.ov = { k: "lady", open: false }; renderOv(); break;
+      case "lady-done": SFX.lady(); ladyDone(); break;
+      case "target": g.target = i; SFX.tap(); commit(); break;
+      case "kill": assassinate(); break;
+      case "again": { const cfg = S.cfg; S = fresh(cfg); startGame(); break; }
+      case "tosetup": S = fresh(S.cfg); commit(); break;
+    }
+  });
+  document.addEventListener("input", e => {
+    const t = e.target; if (t.dataset?.name == null) return;
+    S.cfg.names[+t.dataset.name] = t.value; save();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && UI.ov && ["rules", "pick", "quit"].includes(UI.ov.k)) { UI.ov = null; renderOv(); }
+    if (e.key === "Enter" && e.target.dataset?.name != null) { const nx = document.getElementById(`name-${+e.target.dataset.name + 1}`); if (nx) { e.preventDefault(); nx.focus(); } }
+  });
+
+  function start() {
+    S = load() || fresh();
+    if (!S.cfg) S = fresh();
+    S.cfg = freshCfg(S.cfg); S.undo = S.undo || [];
+    if (S.g && S.g.step === "missionReveal" && !S.g.quests[S.g.round] && S.g.flipped >= (S.g.pending?.cards.length || 0)) S.g.quests[S.g.round] = S.g.pending;
+    render();
+    if (S.phase === "game" && G().step !== "end") keepAwake(true);
+    // 그림 미리 받기 — 가림막에서 처음 열 때 빈 칸이 안 보이게
+    setTimeout(() => ["back", "q_ok", "q_fail", "seal_yes", "seal_no", "sh_ok", "sh_fail", "lady", "win", "lose", ...Object.values(ROLES).flatMap(r => r.art)].forEach(k => { const im = new Image(); im.src = img(k); }), 600);
+  }
+  window.__rt = { get S() { return S; }, render, commit };
+  start();
+})();
+</script>
+<script>
+(function () {
+  var APP = "roundtable";
+
+  // 게임마다 따로 세어지게 이름을 미리 정해 둔다
+  window.goatcounter = { path: APP };
+  var sc = document.createElement("script");
+  sc.async = true;
+  sc.src = "https://gc.zgo.at/count.js";
+  sc.setAttribute("data-goatcounter", "https://41ways.goatcounter.com/count");
+  document.head.appendChild(sc);
+
+  // 판 수·인원·걸린 시간 — 게임 코드에서 norara.ev("start", { n: 인원 }) 처럼 부른다.
+  // 지금 누가 있나 — 화면이 보이는 동안 1분에 한 번 "여기 있음"을 보낸다. 탭마다 무작위 번호 하나뿐, 개인을 가려낼 정보는 없다.
+  var sid = (function () {
+    try {
+      var s = sessionStorage.getItem("norara.sid");
+      if (!s) { s = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); sessionStorage.setItem("norara.sid", s); }
+      return s;
+    } catch (e) { return Math.random().toString(36).slice(2, 14); }
+  })();
+  var playing = false;
+  function beat(st) {
+    try {
+      navigator.sendBeacon("https://norara-errors.41ways.workers.dev/beat",
+        JSON.stringify({ app: APP, sid: sid, st: st || (playing ? "play" : "look") }));
+    } catch (e) {}
+  }
+
+  window.norara = {
+    ev: function (name, o) {
+      o = o || {};
+      o.app = APP;
+      o.ev = name;
+      try {
+        navigator.sendBeacon("https://norara-errors.41ways.workers.dev/ev", JSON.stringify(o));
+      } catch (e) {}
+      if (name === "start") window.norara.live(true);
+      if (name === "end") window.norara.live(false);
+    },
+    live: function (on) {
+      on = !!on;
+      if (on === playing) return;
+      playing = on;
+      if (document.visibilityState === "visible") beat();
+    }
+  };
+
+  setTimeout(function () { if (document.visibilityState === "visible") beat(); }, 2000);
+  setInterval(function () { if (document.visibilityState === "visible") beat(); }, 60000);
+  document.addEventListener("visibilitychange", function () {
+    beat(document.visibilityState === "hidden" ? "gone" : null);
+  });
+  addEventListener("pagehide", function () { beat("gone"); });
+
+  // 얼마나 머물렀는지 — 탭을 덮거나 닫을 때 한 번만
+  var came = Date.now(), told = false;
+  function leaving() {
+    if (told) return;
+    told = true;
+    var sec = Math.round((Date.now() - came) / 1000);
+    if (sec >= 5) window.norara.ev("visit", { sec: sec });
+  }
+  addEventListener("pagehide", leaving);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") leaving();
+  });
+
+  // 화면에서 터진 오류를 모은다. 한 번 열 때 다섯 건까지만
+  var left = 5;
+  function send(o) {
+    if (left-- <= 0) return;
+    o.app = APP;
+    o.page = location.pathname + location.search;
+    try {
+      navigator.sendBeacon("https://norara-errors.41ways.workers.dev/report", JSON.stringify(o));
+    } catch (e) {}
+  }
+  addEventListener("error", function (e) {
+    if (!e.message) return;
+    send({ msg: e.message, src: e.filename, line: e.lineno, col: e.colno,
+           stack: e.error && e.error.stack });
+  });
+  addEventListener("unhandledrejection", function (e) {
+    var r = e.reason;
+    send({ msg: "처리되지 않은 거절: " + ((r && r.message) || r), stack: r && r.stack });
+  });
+})();
+</script>
+</body>
+</html>
